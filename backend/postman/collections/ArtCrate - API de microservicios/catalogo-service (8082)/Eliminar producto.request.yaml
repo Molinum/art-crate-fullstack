@@ -1,4 +1,4 @@
 $kind: http-request
-url: "{{url}}/api/productos/{{productoNuevoId}}"
+url: "{{url}}/api/v1/productos/{{productoNuevoId}}"
 method: DELETE
 order: 12000

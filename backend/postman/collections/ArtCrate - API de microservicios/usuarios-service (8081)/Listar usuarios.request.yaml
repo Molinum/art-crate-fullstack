@@ -1,4 +1,4 @@
 $kind: http-request
-url: "{{url}}/api/usuarios"
+url: "{{url}}/api/v1/usuarios"
 method: GET
 order: 3000

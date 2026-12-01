@@ -1,4 +1,4 @@
 $kind: http-request
-url: "{{url}}/api/inventario"
+url: "{{url}}/api/v1/inventario"
 method: GET
 order: 9000

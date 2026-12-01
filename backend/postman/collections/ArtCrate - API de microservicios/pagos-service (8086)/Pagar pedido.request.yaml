@@ -1,5 +1,5 @@
 $kind: http-request
-url: "{{url}}/api/pagos"
+url: "{{url}}/api/v1/pagos"
 method: POST
 headers:
   Content-Type: application/json

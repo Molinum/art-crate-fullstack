@@ -59,6 +59,18 @@ public class UsuarioService {
         return new LoginResponse(jwtService.generar(usuario), aRespuesta(usuario));
     }
 
+    /**
+     * Entrega un token nuevo a quien ya tiene uno vigente (sesión que se alarga mientras se usa la tienda).
+     * El rol y el estado se leen de la base de datos y no del token viejo: si el usuario fue desactivado
+     * o le cambiaron el rol, no se renueva el acceso anterior.
+     */
+    public LoginResponse renovar(Long usuarioId) {
+        Usuario usuario = repository.findById(usuarioId)
+                .filter(Usuario::isActivo)
+                .orElseThrow(() -> new CredencialesInvalidasException("Tu sesión ya no es válida. Inicia sesión nuevamente."));
+        return new LoginResponse(jwtService.generar(usuario), aRespuesta(usuario));
+    }
+
     public List<UsuarioResponse> listar() {
         return repository.findAll().stream().map(this::aRespuesta).toList();
     }

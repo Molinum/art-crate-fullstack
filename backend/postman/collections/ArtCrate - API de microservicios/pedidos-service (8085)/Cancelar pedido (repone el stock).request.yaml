@@ -1,6 +1,6 @@
 $kind: http-request
 description: Solo se puede cancelar desde PENDIENTE_PAGO.
-url: "{{url}}/api/pedidos/{{pedidoId}}/estado"
+url: "{{url}}/api/v1/pedidos/{{pedidoId}}/estado"
 method: PATCH
 headers:
   Content-Type: application/json

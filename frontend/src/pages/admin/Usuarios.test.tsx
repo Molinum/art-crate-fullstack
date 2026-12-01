@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../../test/api'
-import { admin, carrito, cliente, encargado, montarApp, pedido } from '../../test/app'
+import { admin, carrito, cliente, vendedor, montarApp, pedido } from '../../test/app'
 import type { Usuario } from '../../types'
 
 vi.mock('../../services/artcrate.service', async (original) =>
@@ -20,8 +20,8 @@ describe('Administración de usuarios', () => {
   beforeEach(() => {
     reiniciarApi()
     api.carritoApi.ver.mockResolvedValue(carrito([]))
-    api.usuariosApi.todos.mockResolvedValue([admin, encargado, cliente, inactiva])
-    api.pedidosApi.todos.mockResolvedValue([pedido({ id: 1 }), pedido({ id: 2 }), pedido({ id: 3, usuarioId: encargado.id })])
+    api.usuariosApi.todos.mockResolvedValue([admin, vendedor, cliente, inactiva])
+    api.pedidosApi.todos.mockResolvedValue([pedido({ id: 1 }), pedido({ id: 2 }), pedido({ id: 3, usuarioId: vendedor.id })])
   })
 
   it('cada fila cuenta los pedidos de esa persona', async () => {
@@ -46,7 +46,7 @@ describe('Administración de usuarios', () => {
   it('los filtros cuentan a cada grupo y "Desactivados" muestra solo a quien no puede entrar', async () => {
     const u = await abrir()
 
-    for (const [texto, cuantos] of [['Todos', 4], ['Administradores', 1], ['Encargados', 1], ['Clientes', 2], ['Desactivados', 1]] as const) {
+    for (const [texto, cuantos] of [['Todos', 4], ['Administradores', 1], ['Vendedores', 1], ['Clientes', 2], ['Desactivados', 1]] as const) {
       expect(screen.getByRole('button', { name: `${texto} (${cuantos})` })).toBeInTheDocument()
     }
     await u.click(screen.getByRole('button', { name: 'Desactivados (1)' }))
@@ -70,12 +70,12 @@ describe('Administración de usuarios', () => {
   describe('cambiar el rol', () => {
     it('explica qué podrá hacer la persona antes de aplicar el cambio', async () => {
       const u = await abrir()
-      await u.selectOptions(screen.getByRole('combobox', { name: 'Rol de Camila Rojas' }), 'ENCARGADO')
+      await u.selectOptions(screen.getByRole('combobox', { name: 'Rol de Camila Rojas' }), 'VENDEDOR')
 
       const dialogo = await screen.findByRole('dialog')
       expect(dialogo).toHaveTextContent('camila@artcrate.cl')
-      expect(dialogo).toHaveTextContent('pasará a ser encargado de tienda')
-      expect(dialogo).toHaveTextContent('pero no usuarios')
+      expect(dialogo).toHaveTextContent('pasará a ser vendedor')
+      expect(dialogo).toHaveTextContent('solo podrá consultar')
       expect(api.usuariosApi.actualizar).not.toHaveBeenCalled() // todavía no se aplicó
     })
 
@@ -89,13 +89,13 @@ describe('Administración de usuarios', () => {
     })
 
     it('al confirmar envía el nuevo rol, avisa y vuelve a cargar la lista', async () => {
-      api.usuariosApi.actualizar.mockResolvedValue({ ...cliente, rol: 'ENCARGADO' })
+      api.usuariosApi.actualizar.mockResolvedValue({ ...cliente, rol: 'VENDEDOR' })
       const u = await abrir()
-      await u.selectOptions(screen.getByRole('combobox', { name: 'Rol de Camila Rojas' }), 'ENCARGADO')
+      await u.selectOptions(screen.getByRole('combobox', { name: 'Rol de Camila Rojas' }), 'VENDEDOR')
       await u.click(await screen.findByRole('button', { name: 'Cambiar rol' }))
 
-      await waitFor(() => expect(api.usuariosApi.actualizar).toHaveBeenCalledWith(cliente, { rol: 'ENCARGADO' }))
-      expect(await screen.findByText('Camila ahora es encargado de tienda.')).toBeInTheDocument()
+      await waitFor(() => expect(api.usuariosApi.actualizar).toHaveBeenCalledWith(cliente, { rol: 'VENDEDOR' }))
+      expect(await screen.findByText('Camila ahora es vendedor.')).toBeInTheDocument()
       await waitFor(() => expect(api.usuariosApi.todos).toHaveBeenCalledTimes(2))
     })
 

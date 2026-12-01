@@ -30,27 +30,27 @@ spring:
             - id: usuarios
               uri: lb://usuarios-service
               predicates:
-                - Path=/api/usuarios/**
+                - Path=/api/v1/usuarios/**
             - id: catalogo
               uri: lb://catalogo-service
               predicates:
-                - Path=/api/categorias/**, /api/productos/**
+                - Path=/api/v1/categorias/**, /api/v1/productos/**
             - id: inventario
               uri: lb://inventario-service
               predicates:
-                - Path=/api/inventario/**
+                - Path=/api/v1/inventario/**
             - id: carrito
               uri: lb://carrito-service
               predicates:
-                - Path=/api/carritos/**
+                - Path=/api/v1/carritos/**
             - id: pedidos
               uri: lb://pedidos-service
               predicates:
-                - Path=/api/pedidos/**
+                - Path=/api/v1/pedidos/**
             - id: pagos
               uri: lb://pagos-service
               predicates:
-                - Path=/api/pagos/**
+                - Path=/api/v1/pagos/**
 
             # ----- Swagger de cada servicio (solo el JSON de OpenAPI, no la pantalla):
             # el gateway lo pide con un nombre distinto por servicio y lo reenvía a /v3/api-docs.
@@ -97,7 +97,7 @@ spring:
 # selector para las 6 specs, cada una leída a través de las rutas /docs/<servicio>/v3/api-docs
 # de arriba. "Probar" (Try it out) funciona porque cada servicio reporta su URL pública como
 # http://localhost:8080 (ver server.forward-headers-strategy en cada application.properties),
-# así que las peticiones de prueba van por las rutas /api/** normales, no directo al servicio. -----
+# así que las peticiones de prueba van por las rutas /api/v1/** normales, no directo al servicio. -----
 springdoc:
   swagger-ui:
     urls:

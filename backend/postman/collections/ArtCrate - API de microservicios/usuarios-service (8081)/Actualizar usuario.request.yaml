@@ -1,5 +1,5 @@
 $kind: http-request
-url: "{{url}}/api/usuarios/{{usuarioNuevoId}}"
+url: "{{url}}/api/v1/usuarios/{{usuarioNuevoId}}"
 method: PUT
 headers:
   Content-Type: application/json

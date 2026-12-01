@@ -43,12 +43,12 @@ usuarios catalogo   inventario  carrito  pedidos    pagos
 
 | Ruta | Servicio |
 |---|---|
-| `/api/usuarios/**` | usuarios-service |
-| `/api/categorias/**`, `/api/productos/**` | catalogo-service |
-| `/api/inventario/**` | inventario-service |
-| `/api/carritos/**` | carrito-service |
-| `/api/pedidos/**` | pedidos-service |
-| `/api/pagos/**` | pagos-service |
+| `/api/v1/usuarios/**` | usuarios-service |
+| `/api/v1/categorias/**`, `/api/v1/productos/**` | catalogo-service |
+| `/api/v1/inventario/**` | inventario-service |
+| `/api/v1/carritos/**` | carrito-service |
+| `/api/v1/pedidos/**` | pedidos-service |
+| `/api/v1/pagos/**` | pagos-service |
 
 CORS se configura solo en el gateway (`http://localhost:*`).
 
@@ -118,8 +118,15 @@ Estados del pedido: `PENDIENTE_PAGO`, `PAGADO`, `ENVIADO`, `ENTREGADO` y `CANCEL
 └── exception/    manejo de errores
 ```
 
+## Seguridad
+
+- El front solo habla con el gateway. El gateway verifica el token JWT y los permisos del rol (`FiltroJwt`, un `GlobalFilter` que corre antes de enrutar) y responde 401 o 403; si pasa, reenvía la petición a `lb://<servicio>`, que Eureka resuelve.
+- Cada servicio vuelve a validar el token con su propio `FiltroJwt` (`OncePerRequestFilter`): no confía en que la petición venga del gateway.
+- Los servicios se llaman entre sí con Feign y un token propio de rol `SERVICIO` (5 minutos), firmado con la misma clave.
+- Roles: `CLIENTE`, `VENDEDOR` (solo lectura de productos y pedidos) y `ADMIN`. Detalle en el README del backend.
+
 ## Limitaciones
 
-- No hay seguridad: sin JWT ni validación de roles.
-- No hay pruebas automáticas, solo pruebas manuales con Postman (`docs/ArtCrate.postman_collection.json`).
+- La seguridad usa filtros JWT propios (librería jjwt) y `spring-security-crypto` para BCrypt, no el framework completo de Spring Security.
+- Las pruebas automáticas son unitarias (Mockito); no hay pruebas de integración con base de datos. También hay pruebas manuales con Postman (`postman/`).
 - Todas las bases comparten una instancia de MySQL. Para un entorno real convendría una instancia por servicio.

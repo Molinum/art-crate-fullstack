@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Pago } from '../types'
 import { api, reiniciarApi } from '../test/api'
-import { admin, carrito, cliente, encargado, montarApp, pedido } from '../test/app'
+import { admin, carrito, cliente, vendedor, montarApp, pedido } from '../test/app'
 
 vi.mock('../services/artcrate.service', async (original) =>
   (await import('../test/api')).conApiFalsa(await original<typeof import('../services/artcrate.service')>()))
@@ -45,8 +45,8 @@ describe('Detalle de pedido (cliente)', () => {
     expect(screen.getByRole('button', { name: 'Cancelar pedido' })).toBeInTheDocument()
   })
 
-  it('un encargado puede ver un pedido ajeno, pero no pagarlo ni cancelarlo', async () => {
-    montarApp('/pedidos/40', encargado)
+  it('un vendedor puede ver un pedido ajeno, pero no pagarlo ni cancelarlo', async () => {
+    montarApp('/pedidos/40', vendedor)
 
     await screen.findByRole('heading', { level: 1, name: 'Pedido #40' })
     expect(screen.queryByRole('heading', { name: /Pagar el pedido/ })).not.toBeInTheDocument()

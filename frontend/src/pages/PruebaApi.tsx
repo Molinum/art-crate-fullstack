@@ -13,7 +13,7 @@ const METODOS: Metodo[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 export function PruebaApi() {
   const [base, setBase] = useState(API_URL)
   const [metodo, setMetodo] = useState<Metodo>('GET')
-  const [ruta, setRuta] = useState('/api/productos')
+  const [ruta, setRuta] = useState('/api/v1/productos')
   const [cuerpo, setCuerpo] = useState('')
   const [cargando, setCargando] = useState(false)
   const [respuesta, setRespuesta] = useState<Respuesta | null>(null)

@@ -1,6 +1,6 @@
 $kind: http-request
 description: Crea un usuario de prueba con correo único y guarda su id en usuarioNuevoId (Obtener, Actualizar y Eliminar usan ese id, así no se borra a Ana).
-url: "{{url}}/api/usuarios/registro"
+url: "{{url}}/api/v1/usuarios/registro"
 method: POST
 headers:
   Content-Type: application/json

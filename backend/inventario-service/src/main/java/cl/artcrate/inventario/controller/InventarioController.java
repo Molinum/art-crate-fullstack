@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/inventario. */
+/** Endpoints REST de /api/v1/inventario. */
 @RestController
-@RequestMapping("/api/inventario")
+@RequestMapping("/api/v1/inventario")
 @Tag(name = "Inventario", description = "Stock disponible de cada producto")
 public class InventarioController {
 

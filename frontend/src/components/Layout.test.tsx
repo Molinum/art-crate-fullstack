@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../test/api'
-import { admin, carrito, cliente, encargado, montarApp } from '../test/app'
+import { admin, carrito, cliente, vendedor, montarApp } from '../test/app'
 
 vi.mock('../services/artcrate.service', async (original) =>
   (await import('../test/api')).conApiFalsa(await original<typeof import('../services/artcrate.service')>()))
@@ -37,7 +37,7 @@ describe('Menú de la tienda según quién entró', () => {
     expect(menu().queryByRole('link', { name: 'Ingresar' })).not.toBeInTheDocument()
   })
 
-  it.each([['encargado', encargado], ['administrador', admin]])('el %s ve el enlace a Administración', (_n, personal) => {
+  it.each([['vendedor', vendedor], ['administrador', admin]])('el %s ve el enlace a Administración', (_n, personal) => {
     montarApp('/catalogo', personal)
 
     expect(menu().getByRole('link', { name: 'Administración' })).toHaveAttribute('href', '/admin')
@@ -74,7 +74,7 @@ describe('Acceso al panel de administración', () => {
     api.catalogoApi.productos.mockResolvedValue([])
     api.inventarioApi.todos.mockResolvedValue([])
     api.pedidosApi.todos.mockResolvedValue([])
-    api.usuariosApi.todos.mockResolvedValue([admin, encargado, cliente])
+    api.usuariosApi.todos.mockResolvedValue([admin, vendedor, cliente])
     api.catalogoApi.categorias.mockResolvedValue([])
   })
 
@@ -93,22 +93,40 @@ describe('Acceso al panel de administración', () => {
     expect(api.pedidosApi.todos).not.toHaveBeenCalled()
   })
 
-  it('el encargado ve el panel sin el enlace a Usuarios', async () => {
-    montarApp('/admin', encargado)
+  it('el vendedor solo ve Productos y Pedidos en su menú', async () => {
+    montarApp('/admin/productos', vendedor)
+    await screen.findByRole('heading', { name: 'Productos' })
 
-    expect(await screen.findByRole('heading', { name: 'Panel de administración' })).toBeInTheDocument()
-    for (const enlace of ['Productos', 'Categorías', 'Pedidos']) {
+    for (const enlace of ['Productos', 'Pedidos']) {
       expect(menuAdmin().getByRole('link', { name: enlace })).toBeInTheDocument()
     }
-    expect(menuAdmin().queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument()
+    for (const oculto of ['Panel', 'Categorías', 'Usuarios']) {
+      expect(menuAdmin().queryByRole('link', { name: oculto })).not.toBeInTheDocument()
+    }
   })
 
-  it('si el encargado escribe /admin/usuarios en la barra, vuelve al panel y no se piden los usuarios', async () => {
-    montarApp('/admin/usuarios', encargado)
+  it('al entrar a /admin el vendedor va directo a la lista de productos', async () => {
+    montarApp('/admin', vendedor)
 
-    expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/admin$/)
-    expect(screen.queryByRole('heading', { name: 'Usuarios' })).not.toBeInTheDocument()
-    await screen.findByRole('heading', { name: 'Panel de administración' })
+    expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/admin\/productos$/)
+    expect(api.pedidosApi.todos).not.toHaveBeenCalled() // el panel con las ventas no se carga
+  })
+
+  it.each(['/admin/usuarios', '/admin/categorias', '/admin/productos/nuevo'])(
+    'si el vendedor escribe %s en la barra, vuelve a productos y no se piden esos datos', async (ruta) => {
+      montarApp(ruta, vendedor)
+
+      expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/admin\/productos$/)
+      expect(api.usuariosApi.todos).not.toHaveBeenCalled()
+      await screen.findByRole('heading', { name: 'Productos' })
+    })
+
+  it('el vendedor sí puede abrir la lista de pedidos y el detalle de un pedido', async () => {
+    api.pedidosApi.todos.mockResolvedValue([])
+    montarApp('/admin/pedidos', vendedor)
+
+    expect(await screen.findByRole('heading', { name: 'Pedidos' })).toBeInTheDocument()
+    expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/admin\/pedidos$/)
   })
 
   it('el administrador ve y puede abrir Usuarios', async () => {

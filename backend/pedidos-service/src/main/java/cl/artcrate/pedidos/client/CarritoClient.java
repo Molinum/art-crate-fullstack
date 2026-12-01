@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "carrito-service")
 public interface CarritoClient {
 
-    @GetMapping("/api/carritos/{usuarioId}")
+    @GetMapping("/api/v1/carritos/{usuarioId}")
     CarritoCliente obtenerCarrito(@PathVariable("usuarioId") Long usuarioId);
 
-    @DeleteMapping("/api/carritos/{usuarioId}")
+    @DeleteMapping("/api/v1/carritos/{usuarioId}")
     void vaciarCarrito(@PathVariable("usuarioId") Long usuarioId);
 }

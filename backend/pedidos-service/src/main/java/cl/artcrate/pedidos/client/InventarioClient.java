@@ -10,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 public interface InventarioClient {
 
     // Todo o nada: si falta stock de cualquier producto, inventario responde 409 y no descuenta nada
-    @PostMapping("/api/inventario/descontar")
+    @PostMapping("/api/v1/inventario/descontar")
     void descontar(@RequestBody List<ItemStockCliente> items);
 
-    @PostMapping("/api/inventario/reponer")
+    @PostMapping("/api/v1/inventario/reponer")
     void reponer(@RequestBody List<ItemStockCliente> items);
 }

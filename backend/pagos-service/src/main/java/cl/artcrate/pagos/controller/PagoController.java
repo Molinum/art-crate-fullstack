@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/pagos. */
+/** Endpoints REST de /api/v1/pagos. */
 @RestController
-@RequestMapping("/api/pagos")
+@RequestMapping("/api/v1/pagos")
 @Tag(name = "Pagos", description = "Pago (simulado) de los pedidos")
 public class PagoController {
 
@@ -55,9 +55,9 @@ public class PagoController {
         return (String) req.getAttribute(FiltroJwt.ATRIBUTO_USUARIO);
     }
 
-    /** Para consultar (no para pagar), el encargado de tienda ve los pagos de cualquier pedido. */
+    /** Para consultar (no para pagar), el vendedor ve los pagos de cualquier pedido. */
     private boolean puedeVer(HttpServletRequest req) {
-        return privilegiado(req) || "ENCARGADO".equals(req.getAttribute(FiltroJwt.ATRIBUTO_ROL));
+        return privilegiado(req) || "VENDEDOR".equals(req.getAttribute(FiltroJwt.ATRIBUTO_ROL));
     }
 
     private boolean privilegiado(HttpServletRequest req) {

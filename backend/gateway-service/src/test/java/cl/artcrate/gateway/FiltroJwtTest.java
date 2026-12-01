@@ -48,42 +48,49 @@ class FiltroJwtTest {
 
     @ParameterizedTest(name = "{0}: {1} {2} como {3} -> {4}")
     @CsvSource(delimiter = '|', value = {
-        "login es público                 | POST    | /api/usuarios/login       | -          | 200",
-        "registro es público              | POST    | /api/usuarios/registro    | -          | 200",
-        "catálogo es público              | GET     | /api/productos            | -          | 200",
-        "categorías son públicas          | GET     | /api/categorias           | -          | 200",
-        "stock es público                 | GET     | /api/inventario/3         | -          | 200",
+        "login es público                 | POST    | /api/v1/usuarios/login       | -          | 200",
+        "registro es público              | POST    | /api/v1/usuarios/registro    | -          | 200",
+        "catálogo es público              | GET     | /api/v1/productos            | -          | 200",
+        "categorías son públicas          | GET     | /api/v1/categorias           | -          | 200",
+        "stock es público                 | GET     | /api/v1/inventario/3         | -          | 200",
         "swagger es público               | GET     | /docs/usuarios/v3/api-docs| -          | 200",
-        "preflight CORS es público        | OPTIONS | /api/pedidos              | -          | 200",
-        "listar usuarios sin token        | GET     | /api/usuarios             | -          | 401",
-        "cliente no lista usuarios        | GET     | /api/usuarios             | CLIENTE:2  | 403",
-        "admin lista usuarios             | GET     | /api/usuarios             | ADMIN:1    | 200",
-        "cliente ve su usuario            | GET     | /api/usuarios/2           | CLIENTE:2  | 200",
-        "cliente no ve otro usuario       | GET     | /api/usuarios/1           | CLIENTE:2  | 403",
-        "cliente no se edita el rol       | PUT     | /api/usuarios/2           | CLIENTE:2  | 403",
-        "cliente no crea productos        | POST    | /api/productos            | CLIENTE:2  | 403",
-        "admin crea productos             | POST    | /api/productos            | ADMIN:1    | 200",
-        "cliente no fija stock            | PUT     | /api/inventario/3         | CLIENTE:2  | 403",
-        "cliente no descuenta stock       | POST    | /api/inventario/descontar | CLIENTE:2  | 403",
-        "cliente ve su carrito            | GET     | /api/carritos/2           | CLIENTE:2  | 200",
-        "cliente no ve carrito ajeno      | GET     | /api/carritos/1           | CLIENTE:2  | 403",
-        "cliente no lista pedidos         | GET     | /api/pedidos              | CLIENTE:2  | 403",
-        "cliente crea pedido              | POST    | /api/pedidos              | CLIENTE:2  | 200",
-        "cliente ve sus pedidos           | GET     | /api/pedidos/usuario/2    | CLIENTE:2  | 200",
-        "cliente no ve pedidos ajenos     | GET     | /api/pedidos/usuario/1    | CLIENTE:2  | 403",
-        "cliente no cambia estados        | PATCH   | /api/pedidos/5/estado     | CLIENTE:2  | 403",
-        "admin cambia estados             | PATCH   | /api/pedidos/5/estado     | ADMIN:1    | 200",
-        "cliente paga                     | POST    | /api/pagos                | CLIENTE:2  | 200",
-        "pagar sin token                  | POST    | /api/pagos                | -          | 401",
-        "encargado crea productos         | POST    | /api/productos            | ENCARGADO:3| 200",
-        "encargado fija stock             | PUT     | /api/inventario/3         | ENCARGADO:3| 200",
-        "encargado lista pedidos          | GET     | /api/pedidos              | ENCARGADO:3| 200",
-        "encargado cambia estados         | PATCH   | /api/pedidos/5/estado     | ENCARGADO:3| 200",
-        "encargado consulta usuarios      | GET     | /api/usuarios             | ENCARGADO:3| 200",
-        "encargado no cambia usuarios     | PUT     | /api/usuarios/2           | ENCARGADO:3| 403",
-        "encargado no se cambia el rol    | PUT     | /api/usuarios/3           | ENCARGADO:3| 403",
-        "encargado no ve carritos ajenos  | GET     | /api/carritos/2           | ENCARGADO:3| 403",
-        "encargado ve su carrito          | GET     | /api/carritos/3           | ENCARGADO:3| 200"
+        "preflight CORS es público        | OPTIONS | /api/v1/pedidos              | -          | 200",
+        "listar usuarios sin token        | GET     | /api/v1/usuarios             | -          | 401",
+        "cliente no lista usuarios        | GET     | /api/v1/usuarios             | CLIENTE:2  | 403",
+        "admin lista usuarios             | GET     | /api/v1/usuarios             | ADMIN:1    | 200",
+        "cliente ve su usuario            | GET     | /api/v1/usuarios/2           | CLIENTE:2  | 200",
+        "cliente no ve otro usuario       | GET     | /api/v1/usuarios/1           | CLIENTE:2  | 403",
+        "cliente no se edita el rol       | PUT     | /api/v1/usuarios/2           | CLIENTE:2  | 403",
+        "cliente no crea productos        | POST    | /api/v1/productos            | CLIENTE:2  | 403",
+        "admin crea productos             | POST    | /api/v1/productos            | ADMIN:1    | 200",
+        "cliente no fija stock            | PUT     | /api/v1/inventario/3         | CLIENTE:2  | 403",
+        "cliente no descuenta stock       | POST    | /api/v1/inventario/descontar | CLIENTE:2  | 403",
+        "cliente ve su carrito            | GET     | /api/v1/carritos/2           | CLIENTE:2  | 200",
+        "cliente no ve carrito ajeno      | GET     | /api/v1/carritos/1           | CLIENTE:2  | 403",
+        "cliente no lista pedidos         | GET     | /api/v1/pedidos              | CLIENTE:2  | 403",
+        "cliente crea pedido              | POST    | /api/v1/pedidos              | CLIENTE:2  | 200",
+        "cliente ve sus pedidos           | GET     | /api/v1/pedidos/usuario/2    | CLIENTE:2  | 200",
+        "cliente no ve pedidos ajenos     | GET     | /api/v1/pedidos/usuario/1    | CLIENTE:2  | 403",
+        "cliente no cambia estados        | PATCH   | /api/v1/pedidos/5/estado     | CLIENTE:2  | 403",
+        "admin cambia estados             | PATCH   | /api/v1/pedidos/5/estado     | ADMIN:1    | 200",
+        "cliente paga                     | POST    | /api/v1/pagos                | CLIENTE:2  | 200",
+        "pagar sin token                  | POST    | /api/v1/pagos                | -          | 401",
+        "vendedor no crea productos       | POST    | /api/v1/productos            | VENDEDOR:3 | 403",
+        "vendedor no edita productos      | PUT     | /api/v1/productos/1          | VENDEDOR:3 | 403",
+        "vendedor no edita categorías     | PUT     | /api/v1/categorias/1         | VENDEDOR:3 | 403",
+        "vendedor no fija stock           | PUT     | /api/v1/inventario/3         | VENDEDOR:3 | 403",
+        "vendedor ve productos            | GET     | /api/v1/productos            | VENDEDOR:3 | 200",
+        "vendedor lista pedidos           | GET     | /api/v1/pedidos              | VENDEDOR:3 | 200",
+        "vendedor ve detalle de un pedido | GET     | /api/v1/pedidos/5            | VENDEDOR:3 | 200",
+        "vendedor no cambia estados       | PATCH   | /api/v1/pedidos/5/estado     | VENDEDOR:3 | 403",
+        "vendedor consulta usuarios       | GET     | /api/v1/usuarios             | VENDEDOR:3 | 200",
+        "vendedor no cambia usuarios      | PUT     | /api/v1/usuarios/2           | VENDEDOR:3 | 403",
+        "vendedor no se cambia el rol     | PUT     | /api/v1/usuarios/3           | VENDEDOR:3 | 403",
+        "vendedor no ve carritos ajenos   | GET     | /api/v1/carritos/2           | VENDEDOR:3 | 403",
+        "vendedor ve su carrito           | GET     | /api/v1/carritos/3           | VENDEDOR:3 | 200",
+        "cliente renueva su token         | POST    | /api/v1/usuarios/renovar     | CLIENTE:2  | 200",
+        "vendedor renueva su token        | POST    | /api/v1/usuarios/renovar     | VENDEDOR:3 | 200",
+        "renovar sin token                | POST    | /api/v1/usuarios/renovar     | -          | 401"
     })
     @DisplayName("permisos por ruta y rol")
     void permisos(String caso, String metodo, String ruta, String quien, int esperado) {
@@ -95,25 +102,25 @@ class FiltroJwtTest {
     @DisplayName("token firmado con otra clave -> 401")
     void otraClave() {
         String falso = token("otra-clave-distinta-de-32-caracteres-o-mas!!", "1", "ADMIN", Instant.now().plusSeconds(600));
-        assertEquals(401, llamar("GET", "/api/usuarios", falso));
+        assertEquals(401, llamar("GET", "/api/v1/usuarios", falso));
     }
 
     @Test
     @DisplayName("token vencido -> 401")
     void vencido() {
-        assertEquals(401, llamar("GET", "/api/usuarios", token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60))));
+        assertEquals(401, llamar("GET", "/api/v1/usuarios", token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60))));
     }
 
     @Test
     @DisplayName("token mal formado -> 401")
     void malFormado() {
-        assertEquals(401, llamar("GET", "/api/usuarios", "esto.no.es-un-jwt"));
+        assertEquals(401, llamar("GET", "/api/v1/usuarios", "esto.no.es-un-jwt"));
     }
 
     @Test
     @DisplayName("el rechazo responde JSON con status y message")
     void formatoError() {
-        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/usuarios"));
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/usuarios"));
         filtro.filter(exchange, e -> Mono.empty()).block();
         String cuerpo = exchange.getResponse().getBodyAsString().block();
         assertEquals(401, exchange.getResponse().getStatusCode().value());

@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../../test/api'
-import { admin, carrito, cliente, encargado, montarApp, pedido, producto } from '../../test/app'
+import { admin, carrito, cliente, vendedor, montarApp, pedido, producto } from '../../test/app'
 
 vi.mock('../../services/artcrate.service', async (original) =>
   (await import('../../test/api')).conApiFalsa(await original<typeof import('../../services/artcrate.service')>()))
@@ -18,7 +18,7 @@ const PRODUCTOS = [
 const STOCK = [{ productoId: 1, cantidad: 0 }, { productoId: 2, cantidad: 3 }, { productoId: 3, cantidad: 50 }, { productoId: 4, cantidad: 0 }]
 const PEDIDOS = [
   pedido({ id: 1, estado: 'PAGADO', total: 10000, fecha: '2026-05-03T10:00:00', items: [item(1, 'Pincel', 2, 6000), item(2, 'Acuarela', 1, 4000)] }),
-  pedido({ id: 2, estado: 'ENTREGADO', total: 8000, fecha: '2026-05-01T10:00:00', usuarioId: encargado.id, items: [item(1, 'Pincel', 1, 3000), item(3, 'Lápiz', 1, 5000)] }),
+  pedido({ id: 2, estado: 'ENTREGADO', total: 8000, fecha: '2026-05-01T10:00:00', usuarioId: vendedor.id, items: [item(1, 'Pincel', 1, 3000), item(3, 'Lápiz', 1, 5000)] }),
   pedido({ id: 3, estado: 'PENDIENTE_PAGO', total: 7000, fecha: '2026-05-04T10:00:00' }),
   pedido({ id: 4, estado: 'CANCELADO', total: 99999, fecha: '2026-05-02T10:00:00' }),
 ]
@@ -32,7 +32,7 @@ describe('Panel de administración', () => {
     api.catalogoApi.productos.mockResolvedValue(PRODUCTOS)
     api.inventarioApi.todos.mockResolvedValue(STOCK)
     api.pedidosApi.todos.mockResolvedValue(PEDIDOS)
-    api.usuariosApi.todos.mockResolvedValue([admin, encargado, cliente])
+    api.usuariosApi.todos.mockResolvedValue([admin, vendedor, cliente])
   })
 
   it('las ventas confirmadas suman solo pedidos pagados, enviados o entregados', async () => {

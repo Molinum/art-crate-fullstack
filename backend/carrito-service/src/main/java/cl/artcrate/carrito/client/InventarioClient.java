@@ -8,6 +8,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "inventario-service")
 public interface InventarioClient {
 
-    @GetMapping("/api/inventario/{productoId}")
+    @GetMapping("/api/v1/inventario/{productoId}")
     StockCliente obtenerStock(@PathVariable("productoId") Long productoId);
 }

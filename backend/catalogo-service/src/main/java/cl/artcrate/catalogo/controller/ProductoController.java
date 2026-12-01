@@ -19,9 +19,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/productos. */
+/** Endpoints REST de /api/v1/productos. */
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping("/api/v1/productos")
 @Tag(name = "Productos", description = "Productos del catálogo")
 public class ProductoController {
 
@@ -31,7 +31,7 @@ public class ProductoController {
         this.service = service;
     }
 
-    // Ejemplos: /api/productos  ·  /api/productos?categoriaId=1  ·  /api/productos?q=acrilico
+    // Ejemplos: /api/v1/productos  ·  /api/v1/productos?categoriaId=1  ·  /api/v1/productos?q=acrilico
     @Operation(summary = "Listar productos (con filtro opcional por categoría o búsqueda)")
     @GetMapping
     public List<ProductoResponse> listar(@RequestParam(required = false) Long categoriaId,

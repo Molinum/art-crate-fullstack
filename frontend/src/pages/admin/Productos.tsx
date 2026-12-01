@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { Aviso } from '../../components/admin/Aviso'
+import { useSesion } from '../../context/SesionContext'
+import { esAdmin } from '../../data/negocio'
 import { BarraFiltros } from '../../components/admin/BarraFiltros'
 import { useConfirmar } from '../../components/admin/useConfirmar'
 import { Cargando, ErrorApi } from '../../components/Estado'
@@ -18,6 +20,8 @@ const FILTROS = [
 ]
 
 export function Productos() {
+  const { usuario } = useSesion()
+  const puedeEditar = !!usuario && esAdmin(usuario.rol) // el vendedor solo consulta
   const [params, setParams] = useSearchParams()
   const filtro = params.get('filtro') ?? ''
   const [version, setVersion] = useState(0)
@@ -74,9 +78,11 @@ export function Productos() {
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <h1 className="mb-0">Productos</h1>
-        <Link className="btn btn-primary" to="/admin/productos/nuevo">Nuevo producto</Link>
+        {puedeEditar && <Link className="btn btn-primary" to="/admin/productos/nuevo">Nuevo producto</Link>}
       </div>
-      <p className="text-secondary small">Los productos no se eliminan, para conservar el historial de ventas: se desactivan.</p>
+      <p className="text-secondary small">
+        {puedeEditar ? 'Los productos no se eliminan, para conservar el historial de ventas: se desactivan.' : 'Vista de solo lectura: puedes ver la lista y el detalle de cada producto.'}
+      </p>
 
       <Aviso texto={aviso} onCerrar={() => setAviso(null)} />
       <BarraFiltros
@@ -123,10 +129,12 @@ export function Productos() {
                     </td>
                     <td data-label="Estado"><span className={`badge ${p.activo ? 'text-bg-success' : 'text-bg-secondary'}`}>{p.activo ? 'Activo' : 'Inactivo'}</span></td>
                     <td className="celda-acciones text-nowrap text-end">
-                      <Link className="btn btn-sm btn-outline-secondary me-2" to={`/admin/productos/${p.id}`}>Editar</Link>
-                      <button type="button" className={`btn btn-sm ${p.activo ? 'btn-outline-danger' : 'btn-outline-success'}`} onClick={() => cambiarEstado(p)}>
-                        {p.activo ? 'Desactivar' : 'Activar'}
-                      </button>
+                      <Link className={`btn btn-sm btn-outline-secondary ${puedeEditar ? 'me-2' : ''}`} to={`/admin/productos/${p.id}`}>{puedeEditar ? 'Editar' : 'Ver detalle'}</Link>
+                      {puedeEditar && (
+                        <button type="button" className={`btn btn-sm ${p.activo ? 'btn-outline-danger' : 'btn-outline-success'}`} onClick={() => cambiarEstado(p)}>
+                          {p.activo ? 'Desactivar' : 'Activar'}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

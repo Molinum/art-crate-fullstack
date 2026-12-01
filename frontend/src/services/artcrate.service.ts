@@ -55,67 +55,69 @@ async function pedir<T>(url: string, method: Method = 'GET', data?: unknown): Pr
 }
 
 export const catalogoApi = {
-  categorias: () => pedir<Categoria[]>('/api/categorias'),
+  categorias: () => pedir<Categoria[]>('/api/v1/categorias'),
   productos: (categoriaId?: number, q?: string) => {
     const p = new URLSearchParams()
     if (categoriaId) p.set('categoriaId', String(categoriaId))
     if (q) p.set('q', q)
     const qs = p.toString()
-    return pedir<Producto[]>('/api/productos' + (qs ? `?${qs}` : ''))
+    return pedir<Producto[]>('/api/v1/productos' + (qs ? `?${qs}` : ''))
   },
-  producto: (id: number) => pedir<Producto>(`/api/productos/${id}`),
-  crearCategoria: (nombre: string, descripcion: string) => pedir<Categoria>('/api/categorias', 'POST', { nombre, descripcion }),
+  producto: (id: number) => pedir<Producto>(`/api/v1/productos/${id}`),
+  crearCategoria: (nombre: string, descripcion: string) => pedir<Categoria>('/api/v1/categorias', 'POST', { nombre, descripcion }),
   actualizarCategoria: (id: number, nombre: string, descripcion: string) =>
-    pedir<Categoria>(`/api/categorias/${id}`, 'PUT', { nombre, descripcion }),
-  eliminarCategoria: (id: number) => pedir<void>(`/api/categorias/${id}`, 'DELETE'),
-  crear: (datos: ProductoRequest) => pedir<Producto>('/api/productos', 'POST', datos),
-  actualizar: (id: number, datos: ProductoRequest) => pedir<Producto>(`/api/productos/${id}`, 'PUT', datos),
+    pedir<Categoria>(`/api/v1/categorias/${id}`, 'PUT', { nombre, descripcion }),
+  eliminarCategoria: (id: number) => pedir<void>(`/api/v1/categorias/${id}`, 'DELETE'),
+  crear: (datos: ProductoRequest) => pedir<Producto>('/api/v1/productos', 'POST', datos),
+  actualizar: (id: number, datos: ProductoRequest) => pedir<Producto>(`/api/v1/productos/${id}`, 'PUT', datos),
 }
 
 export const inventarioApi = {
-  todos: () => pedir<Stock[]>('/api/inventario'),
-  deProducto: (productoId: number) => pedir<Stock>(`/api/inventario/${productoId}`),
-  fijar: (productoId: number, cantidad: number) => pedir<Stock>(`/api/inventario/${productoId}`, 'PUT', { cantidad }),
+  todos: () => pedir<Stock[]>('/api/v1/inventario'),
+  deProducto: (productoId: number) => pedir<Stock>(`/api/v1/inventario/${productoId}`),
+  fijar: (productoId: number, cantidad: number) => pedir<Stock>(`/api/v1/inventario/${productoId}`, 'PUT', { cantidad }),
 }
 
 export const usuariosApi = {
-  todos: () => pedir<Usuario[]>('/api/usuarios'),
-  obtener: (id: number) => pedir<Usuario>(`/api/usuarios/${id}`),
+  todos: () => pedir<Usuario[]>('/api/v1/usuarios'),
+  obtener: (id: number) => pedir<Usuario>(`/api/v1/usuarios/${id}`),
   login: (correo: string, password: string) =>
-    pedir<{ token: string; usuario: Usuario }>('/api/usuarios/login', 'POST', { correo, password }),
-  registro: (datos: RegistroRequest) => pedir<Usuario>('/api/usuarios/registro', 'POST', datos),
+    pedir<{ token: string; usuario: Usuario }>('/api/v1/usuarios/login', 'POST', { correo, password }),
+  // Con un token vigente devuelve uno nuevo (con el rol actual); un token vencido no se puede renovar
+  renovar: () => pedir<{ token: string; usuario: Usuario }>('/api/v1/usuarios/renovar', 'POST'),
+  registro: (datos: RegistroRequest) => pedir<Usuario>('/api/v1/usuarios/registro', 'POST', datos),
   // Los usuarios no se eliminan: se desactivan (activo = false) y rol/activo se cambian con esta misma llamada
   actualizar: (u: Usuario, cambios: { rol?: Rol; activo?: boolean }) =>
-    pedir<Usuario>(`/api/usuarios/${u.id}`, 'PUT', {
+    pedir<Usuario>(`/api/v1/usuarios/${u.id}`, 'PUT', {
       nombre: u.nombre, apellido: u.apellido, telefono: u.telefono, region: u.region, rol: u.rol, activo: u.activo, ...cambios,
     }),
 }
 
 export const carritoApi = {
-  ver: (usuarioId: number) => pedir<Carrito>(`/api/carritos/${usuarioId}`),
+  ver: (usuarioId: number) => pedir<Carrito>(`/api/v1/carritos/${usuarioId}`),
   agregar: (usuarioId: number, productoId: number, cantidad: number) =>
-    pedir<Carrito>(`/api/carritos/${usuarioId}/items`, 'POST', { productoId, cantidad }),
+    pedir<Carrito>(`/api/v1/carritos/${usuarioId}/items`, 'POST', { productoId, cantidad }),
   cambiarCantidad: (usuarioId: number, productoId: number, cantidad: number) =>
-    pedir<Carrito>(`/api/carritos/${usuarioId}/items/${productoId}`, 'PUT', { cantidad }),
+    pedir<Carrito>(`/api/v1/carritos/${usuarioId}/items/${productoId}`, 'PUT', { cantidad }),
   quitar: (usuarioId: number, productoId: number) =>
-    pedir<Carrito>(`/api/carritos/${usuarioId}/items/${productoId}`, 'DELETE'),
-  vaciar: (usuarioId: number) => pedir<void>(`/api/carritos/${usuarioId}`, 'DELETE'),
+    pedir<Carrito>(`/api/v1/carritos/${usuarioId}/items/${productoId}`, 'DELETE'),
+  vaciar: (usuarioId: number) => pedir<void>(`/api/v1/carritos/${usuarioId}`, 'DELETE'),
 }
 
 export const pedidosApi = {
-  crear: (datos: CrearPedidoRequest) => pedir<Pedido>('/api/pedidos', 'POST', datos),
-  obtener: (id: number) => pedir<Pedido>(`/api/pedidos/${id}`),
-  deUsuario: (usuarioId: number) => pedir<Pedido[]>(`/api/pedidos/usuario/${usuarioId}`),
-  todos: () => pedir<Pedido[]>('/api/pedidos'),
-  cambiarEstado: (id: number, estado: EstadoPedido) => pedir<Pedido>(`/api/pedidos/${id}/estado`, 'PATCH', { estado }),
+  crear: (datos: CrearPedidoRequest) => pedir<Pedido>('/api/v1/pedidos', 'POST', datos),
+  obtener: (id: number) => pedir<Pedido>(`/api/v1/pedidos/${id}`),
+  deUsuario: (usuarioId: number) => pedir<Pedido[]>(`/api/v1/pedidos/usuario/${usuarioId}`),
+  todos: () => pedir<Pedido[]>('/api/v1/pedidos'),
+  cambiarEstado: (id: number, estado: EstadoPedido) => pedir<Pedido>(`/api/v1/pedidos/${id}/estado`, 'PATCH', { estado }),
 }
 
 export const pagosApi = {
-  delPedido: (pedidoId: number) => pedir<Pago[]>(`/api/pagos/pedido/${pedidoId}`),
+  delPedido: (pedidoId: number) => pedir<Pago[]>(`/api/v1/pagos/pedido/${pedidoId}`),
   // Con tarjeta solo se envían los últimos 4 dígitos: el número completo no sale del navegador.
   // Si el banco rechaza el pago la respuesta es un Pago con estado RECHAZADO (el pedido sigue pendiente).
   pagar: (pedidoId: number, metodo: MetodoPago, ultimosDigitos?: string) =>
-    pedir<Pago>('/api/pagos', 'POST', { pedidoId, metodo, ultimosDigitos }),
+    pedir<Pago>('/api/v1/pagos', 'POST', { pedidoId, metodo, ultimosDigitos }),
 }
 
 // imagenUrl viene como "assets/img/x.svg": se sirve desde /public

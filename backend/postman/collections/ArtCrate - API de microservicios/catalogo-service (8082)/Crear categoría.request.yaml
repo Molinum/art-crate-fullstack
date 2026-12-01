@@ -1,6 +1,6 @@
 $kind: http-request
 description: Guarda el id en la variable categoriaNuevaId.
-url: "{{url}}/api/categorias"
+url: "{{url}}/api/v1/categorias"
 method: POST
 headers:
   Content-Type: application/json

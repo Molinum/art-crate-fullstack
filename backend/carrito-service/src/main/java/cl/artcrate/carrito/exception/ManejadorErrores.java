@@ -89,10 +89,10 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     /** Deduce a qué servicio se llamó mirando la dirección de la petición. */
     private String nombreServicio(FeignException ex) {
         String url = (ex.request() != null) ? ex.request().url() : "";
-        if (url.contains("/api/inventario")) return "inventario";
-        if (url.contains("/api/productos")) return "catalogo";
-        if (url.contains("/api/carritos")) return "carrito";
-        if (url.contains("/api/pedidos")) return "pedidos";
+        if (url.contains("/api/v1/inventario")) return "inventario";
+        if (url.contains("/api/v1/productos")) return "catalogo";
+        if (url.contains("/api/v1/carritos")) return "carrito";
+        if (url.contains("/api/v1/pedidos")) return "pedidos";
         return "externo";
     }
 

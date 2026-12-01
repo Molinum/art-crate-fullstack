@@ -39,7 +39,7 @@ public class FiltroJwt extends OncePerRequestFilter {
     public static final String ATRIBUTO_ROL = "artcrate.rol";
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Pattern PROPIO = Pattern.compile("^/api/usuarios/(\\d+)$");
+    private static final Pattern PROPIO = Pattern.compile("^/api/v1/usuarios/(\\d+)$");
 
     private final SecretKey clave;
 
@@ -78,14 +78,16 @@ public class FiltroJwt extends OncePerRequestFilter {
     private boolean esPublica(String metodo, String ruta) {
         if ("OPTIONS".equals(metodo)) return true;
         if (ruta.startsWith("/v3/") || ruta.startsWith("/swagger") || ruta.startsWith("/webjars/")) return true;
-        return "POST".equals(metodo) && (ruta.equals("/api/usuarios/login") || ruta.equals("/api/usuarios/registro"));
+        return "POST".equals(metodo) && (ruta.equals("/api/v1/usuarios/login") || ruta.equals("/api/v1/usuarios/registro"));
     }
 
     private boolean permitido(String metodo, String ruta, String usuarioId, String rol) {
         boolean privilegiado = "ADMIN".equals(rol) || "SERVICIO".equals(rol);
         if (privilegiado) return true;
-        // El encargado ve los usuarios (necesita el nombre y contacto de quien compra), pero no los modifica
-        if ("ENCARGADO".equals(rol) && "GET".equals(metodo) && ruta.startsWith("/api/usuarios")) return true;
+        // El vendedor ve los usuarios (necesita el nombre y contacto de quien compra un pedido), pero no los modifica
+        if ("VENDEDOR".equals(rol) && "GET".equals(metodo) && ruta.startsWith("/api/v1/usuarios")) return true;
+        // Cualquier usuario con sesión puede renovar su propio token
+        if ("POST".equals(metodo) && ruta.equals("/api/v1/usuarios/renovar")) return true;
         // Un cliente solo puede ver SU usuario; listar y editar usuarios es del administrador
         Matcher m = PROPIO.matcher(ruta);
         return "GET".equals(metodo) && m.matches() && m.group(1).equals(usuarioId);

@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Carga los usuarios de prueba al arrancar (administrador, encargado de tienda y cliente). */
+/** Carga los usuarios de prueba al arrancar (administrador, vendedor y cliente). */
 @Configuration
 public class DatosIniciales {
 
@@ -21,11 +21,27 @@ public class DatosIniciales {
                 repository.save(crear("Admin", "ArtCrate", "admin@artcrate.cl", "Admin123", Rol.ADMIN, encoder));
                 repository.save(crear("Cliente", "Prueba", "cliente@artcrate.cl", "Cliente123", Rol.CLIENTE, encoder));
             }
+            migrarEncargadoAVendedor(jdbc, repository, encoder);
             // se agrega aparte para que también aparezca en bases creadas antes de este rol
-            if (!repository.existsByCorreo("encargado@artcrate.cl")) {
-                repository.save(crear("Encargado", "Tienda", "encargado@artcrate.cl", "Encargado123", Rol.ENCARGADO, encoder));
+            if (!repository.existsByCorreo("vendedor@artcrate.cl")) {
+                repository.save(crear("Vendedor", "Tienda", "vendedor@artcrate.cl", "Vendedor123", Rol.VENDEDOR, encoder));
             }
         };
+    }
+
+    /**
+     * El rol ENCARGADO pasó a llamarse VENDEDOR (y a ser de solo lectura). Las bases anteriores conservan
+     * ese texto, que el enum ya no reconoce: se renombra, y la cuenta de prueba pasa a ser el vendedor.
+     */
+    private void migrarEncargadoAVendedor(JdbcTemplate jdbc, UsuarioRepository repository, PasswordEncoder encoder) {
+        jdbc.update("UPDATE usuarios SET rol = 'VENDEDOR' WHERE rol = 'ENCARGADO'");
+        if (repository.existsByCorreo("vendedor@artcrate.cl")) return;
+        repository.findByCorreo("encargado@artcrate.cl").ifPresent(u -> {
+            u.setCorreo("vendedor@artcrate.cl");
+            u.setNombre("Vendedor");
+            u.setPasswordHash(encoder.encode("Vendedor123"));
+            repository.save(u);
+        });
     }
 
     /** Las bases antiguas guardaban el rol como ENUM('ADMIN','CLIENTE'), que no admite roles nuevos. */

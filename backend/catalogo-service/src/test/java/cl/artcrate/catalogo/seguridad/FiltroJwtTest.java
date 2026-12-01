@@ -46,14 +46,17 @@ class FiltroJwtTest {
     // quien: "-" = sin token, o "ROL:idUsuario"
     @ParameterizedTest(name = "{0}: {1} {2} como {3} -> {4}")
     @CsvSource(delimiter = '|', value = {
-            "catálogo es público | GET | /api/productos | - | 200",
-            "categorías son públicas | GET | /api/categorias | - | 200",
-            "crear producto sin token | POST | /api/productos | - | 401",
-            "cliente no crea productos | POST | /api/productos | CLIENTE:2 | 403",
-            "admin crea productos | POST | /api/productos | ADMIN:1 | 200",
-            "cliente no edita categorías | PUT | /api/categorias/1 | CLIENTE:2 | 403",
-            "cliente no elimina categorías | DELETE | /api/categorias/1 | CLIENTE:2 | 403",
-            "servicio puede leer | GET | /api/productos/1 | SERVICIO:carrito-service | 200"
+            "catálogo es público | GET | /api/v1/productos | - | 200",
+            "categorías son públicas | GET | /api/v1/categorias | - | 200",
+            "crear producto sin token | POST | /api/v1/productos | - | 401",
+            "cliente no crea productos | POST | /api/v1/productos | CLIENTE:2 | 403",
+            "admin crea productos | POST | /api/v1/productos | ADMIN:1 | 200",
+            "cliente no edita categorías | PUT | /api/v1/categorias/1 | CLIENTE:2 | 403",
+            "cliente no elimina categorías | DELETE | /api/v1/categorias/1 | CLIENTE:2 | 403",
+            "vendedor no crea productos | POST | /api/v1/productos | VENDEDOR:3 | 403",
+            "vendedor no edita productos | PUT | /api/v1/productos/1 | VENDEDOR:3 | 403",
+            "vendedor no elimina categorías | DELETE | /api/v1/categorias/1 | VENDEDOR:3 | 403",
+            "servicio puede leer | GET | /api/v1/productos/1 | SERVICIO:carrito-service | 200"
     })
     @DisplayName("permisos por ruta y rol")
     void permisos(String caso, String metodo, String ruta, String quien, int esperado) throws Exception {
@@ -65,26 +68,26 @@ class FiltroJwtTest {
     @DisplayName("un token firmado con otra clave se rechaza")
     void tokenConOtraClave() throws Exception {
         String falso = token("otra-clave-distinta-de-32-caracteres-o-mas!!", "1", "ADMIN", Instant.now().plusSeconds(600));
-        assertEquals(401, llamar("POST", "/api/productos", falso));
+        assertEquals(401, llamar("POST", "/api/v1/productos", falso));
     }
 
     @Test
     @DisplayName("un token vencido se rechaza")
     void tokenVencido() throws Exception {
         String vencido = token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60));
-        assertEquals(401, llamar("POST", "/api/productos", vencido));
+        assertEquals(401, llamar("POST", "/api/v1/productos", vencido));
     }
 
     @Test
     @DisplayName("un token mal formado se rechaza")
     void tokenMalFormado() throws Exception {
-        assertEquals(401, llamar("POST", "/api/productos", "esto.no.es-un-jwt"));
+        assertEquals(401, llamar("POST", "/api/v1/productos", "esto.no.es-un-jwt"));
     }
 
     @Test
     @DisplayName("el usuario y el rol quedan disponibles para el controlador, tomados del token")
     void atributosDeLaPeticion() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/productos");
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/v1/productos");
         req.addHeader("Authorization", "Bearer " + valido("1", "ADMIN"));
         req.addHeader("X-Usuario-Id", "999"); // una cabecera falsa no debe contar
         filtro.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
@@ -95,7 +98,7 @@ class FiltroJwtTest {
     @Test
     @DisplayName("el rechazo responde JSON con el formato de errores del proyecto")
     void formatoDelError() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/productos");
+        MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/v1/productos");
         MockHttpServletResponse res = new MockHttpServletResponse();
         filtro.doFilter(req, res, new MockFilterChain());
         assertEquals(401, res.getStatus());

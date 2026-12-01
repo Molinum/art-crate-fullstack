@@ -39,7 +39,7 @@ public class FiltroJwt extends OncePerRequestFilter {
     public static final String ATRIBUTO_ROL = "artcrate.rol";
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Pattern PROPIOS = Pattern.compile("^/api/pedidos/usuario/(\\d+)$");
+    private static final Pattern PROPIOS = Pattern.compile("^/api/v1/pedidos/usuario/(\\d+)$");
 
     private final SecretKey clave;
 
@@ -84,14 +84,14 @@ public class FiltroJwt extends OncePerRequestFilter {
     private boolean permitido(String metodo, String ruta, String usuarioId, String rol) {
         boolean privilegiado = "ADMIN".equals(rol) || "SERVICIO".equals(rol);
         if (privilegiado) return true;
-        // El encargado revisa todos los pedidos y cambia su estado
-        if ("ENCARGADO".equals(rol) && ("GET".equals(metodo) || ("PATCH".equals(metodo) && ruta.matches("^/api/pedidos/\\d+/estado$")))) {
+        // El vendedor solo consulta: ve todos los pedidos y su detalle, pero no cambia su estado
+        if ("VENDEDOR".equals(rol) && "GET".equals(metodo)) {
             return true;
         }
-        // Listar todos y cambiar estados es del administrador. Crear y ver un pedido se permiten a cualquier
+        // Cambiar estados es del administrador. Crear y ver un pedido se permiten a cualquier
         // usuario con sesión; que el pedido sea suyo lo comprueba el controlador.
-        if ("POST".equals(metodo) && ruta.equals("/api/pedidos")) return true;
-        if ("GET".equals(metodo) && ruta.matches("^/api/pedidos/\\d+$")) return true;
+        if ("POST".equals(metodo) && ruta.equals("/api/v1/pedidos")) return true;
+        if ("GET".equals(metodo) && ruta.matches("^/api/v1/pedidos/\\d+$")) return true;
         Matcher m = PROPIOS.matcher(ruta);
         return "GET".equals(metodo) && m.matches() && m.group(1).equals(usuarioId);
     }

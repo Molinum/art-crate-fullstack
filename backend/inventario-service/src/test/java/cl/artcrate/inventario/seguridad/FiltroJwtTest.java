@@ -46,15 +46,17 @@ class FiltroJwtTest {
     // quien: "-" = sin token, o "ROL:idUsuario"
     @ParameterizedTest(name = "{0}: {1} {2} como {3} -> {4}")
     @CsvSource(delimiter = '|', value = {
-            "ver stock es público | GET | /api/inventario | - | 200",
-            "ver stock de un producto es público | GET | /api/inventario/3 | - | 200",
-            "fijar stock sin token | PUT | /api/inventario/3 | - | 401",
-            "cliente no fija stock | PUT | /api/inventario/3 | CLIENTE:2 | 403",
-            "admin fija stock | PUT | /api/inventario/3 | ADMIN:1 | 200",
-            "cliente no descuenta | POST | /api/inventario/descontar | CLIENTE:2 | 403",
-            "descontar sin token | POST | /api/inventario/descontar | - | 401",
-            "servicio descuenta | POST | /api/inventario/descontar | SERVICIO:pedidos-service | 200",
-            "servicio repone | POST | /api/inventario/reponer | SERVICIO:pedidos-service | 200"
+            "ver stock es público | GET | /api/v1/inventario | - | 200",
+            "ver stock de un producto es público | GET | /api/v1/inventario/3 | - | 200",
+            "fijar stock sin token | PUT | /api/v1/inventario/3 | - | 401",
+            "cliente no fija stock | PUT | /api/v1/inventario/3 | CLIENTE:2 | 403",
+            "admin fija stock | PUT | /api/v1/inventario/3 | ADMIN:1 | 200",
+            "vendedor no fija stock | PUT | /api/v1/inventario/3 | VENDEDOR:3 | 403",
+            "vendedor no repone stock | POST | /api/v1/inventario/reponer | VENDEDOR:3 | 403",
+            "cliente no descuenta | POST | /api/v1/inventario/descontar | CLIENTE:2 | 403",
+            "descontar sin token | POST | /api/v1/inventario/descontar | - | 401",
+            "servicio descuenta | POST | /api/v1/inventario/descontar | SERVICIO:pedidos-service | 200",
+            "servicio repone | POST | /api/v1/inventario/reponer | SERVICIO:pedidos-service | 200"
     })
     @DisplayName("permisos por ruta y rol")
     void permisos(String caso, String metodo, String ruta, String quien, int esperado) throws Exception {
@@ -66,26 +68,26 @@ class FiltroJwtTest {
     @DisplayName("un token firmado con otra clave se rechaza")
     void tokenConOtraClave() throws Exception {
         String falso = token("otra-clave-distinta-de-32-caracteres-o-mas!!", "1", "ADMIN", Instant.now().plusSeconds(600));
-        assertEquals(401, llamar("PUT", "/api/inventario/3", falso));
+        assertEquals(401, llamar("PUT", "/api/v1/inventario/3", falso));
     }
 
     @Test
     @DisplayName("un token vencido se rechaza")
     void tokenVencido() throws Exception {
         String vencido = token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60));
-        assertEquals(401, llamar("PUT", "/api/inventario/3", vencido));
+        assertEquals(401, llamar("PUT", "/api/v1/inventario/3", vencido));
     }
 
     @Test
     @DisplayName("un token mal formado se rechaza")
     void tokenMalFormado() throws Exception {
-        assertEquals(401, llamar("PUT", "/api/inventario/3", "esto.no.es-un-jwt"));
+        assertEquals(401, llamar("PUT", "/api/v1/inventario/3", "esto.no.es-un-jwt"));
     }
 
     @Test
     @DisplayName("el usuario y el rol quedan disponibles para el controlador, tomados del token")
     void atributosDeLaPeticion() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("PUT", "/api/inventario/3");
+        MockHttpServletRequest req = new MockHttpServletRequest("PUT", "/api/v1/inventario/3");
         req.addHeader("Authorization", "Bearer " + valido("1", "ADMIN"));
         req.addHeader("X-Usuario-Id", "999"); // una cabecera falsa no debe contar
         filtro.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
@@ -96,7 +98,7 @@ class FiltroJwtTest {
     @Test
     @DisplayName("el rechazo responde JSON con el formato de errores del proyecto")
     void formatoDelError() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("PUT", "/api/inventario/3");
+        MockHttpServletRequest req = new MockHttpServletRequest("PUT", "/api/v1/inventario/3");
         MockHttpServletResponse res = new MockHttpServletResponse();
         filtro.doFilter(req, res, new MockFilterChain());
         assertEquals(401, res.getStatus());

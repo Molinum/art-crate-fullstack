@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../../test/api'
-import { carrito, encargado, montarApp, producto } from '../../test/app'
+import { admin, carrito, montarApp, producto, vendedor } from '../../test/app'
 import type { Producto } from '../../types'
 
 vi.mock('../../services/artcrate.service', async (original) =>
@@ -18,8 +18,8 @@ const STOCK = [...ACTIVOS, INACTIVO].map((p) => ({ productoId: p.id, cantidad: p
 
 const nombres = () => screen.getAllByRole('row').slice(1).map((f) => within(f).getAllByRole('cell')[0].textContent?.match(/P\d\d/)?.[0])
 
-async function abrir(ruta = '/admin/productos', primera = /P01/) {
-  const u = montarApp(ruta, encargado)
+async function abrir(ruta = '/admin/productos', primera = /P01/, quien = admin) {
+  const u = montarApp(ruta, quien)
   await screen.findByRole('row', { name: primera })
   return u
 }
@@ -101,6 +101,26 @@ describe('Lista de productos del panel', () => {
     expect(celdaStock('P01')).toHaveClass('text-bg-danger')
     expect(celdaStock('P02')).toHaveClass('text-bg-warning')
     expect(celdaStock('P03')).not.toHaveClass('text-bg-warning')
+  })
+
+  describe('el vendedor (solo lectura)', () => {
+    it('ve la lista y el detalle, pero sin crear, editar ni desactivar', async () => {
+      await abrir('/admin/productos', /P01/, vendedor)
+
+      expect(screen.queryByRole('link', { name: 'Nuevo producto' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Desactivar' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Activar' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument()
+      expect(within(screen.getByRole('row', { name: /P01/ })).getByRole('link', { name: 'Ver detalle' })).toHaveAttribute('href', '/admin/productos/1')
+      expect(screen.getByText(/solo lectura/)).toBeInTheDocument()
+    })
+
+    it('puede buscar y filtrar igual que el administrador', async () => {
+      const u = await abrir('/admin/productos', /P01/, vendedor)
+      await u.type(screen.getByRole('searchbox'), 'sku-7')
+
+      expect(nombres()).toEqual(['P07'])
+    })
   })
 
   describe('desactivar y activar', () => {

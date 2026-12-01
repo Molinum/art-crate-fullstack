@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../../test/api'
-import { carrito, encargado, montarApp, producto } from '../../test/app'
+import { admin, carrito, montarApp, producto } from '../../test/app'
 
 vi.mock('../../services/artcrate.service', async (original) =>
   (await import('../../test/api')).conApiFalsa(await original<typeof import('../../services/artcrate.service')>()))
@@ -17,7 +17,7 @@ const PRODUCTOS = [
 const fila = (nombre: string) => within(screen.getByRole('row', { name: new RegExp(nombre) }))
 
 async function abrir() {
-  const u = montarApp('/admin/categorias', encargado)
+  const u = montarApp('/admin/categorias', admin)
   await screen.findByRole('row', { name: /Acuarela/ })
   return u
 }

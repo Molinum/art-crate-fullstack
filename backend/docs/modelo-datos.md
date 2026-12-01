@@ -22,6 +22,7 @@ classDiagram
         class Rol {
             <<enumeration>>
             CLIENTE
+            VENDEDOR
             ADMIN
         }
     }

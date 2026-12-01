@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 @FeignClient(name = "pedidos-service")
 public interface PedidoClient {
 
-    @GetMapping("/api/pedidos/{id}")
+    @GetMapping("/api/v1/pedidos/{id}")
     PedidoCliente obtenerPedido(@PathVariable("id") Long id);
 
-    @PatchMapping("/api/pedidos/{id}/estado")
+    @PatchMapping("/api/v1/pedidos/{id}/estado")
     PedidoCliente cambiarEstado(@PathVariable("id") Long id, @RequestBody CambiarEstadoCliente cuerpo);
 }

@@ -46,16 +46,19 @@ class FiltroJwtTest {
     // quien: "-" = sin token, o "ROL:idUsuario"
     @ParameterizedTest(name = "{0}: {1} {2} como {3} -> {4}")
     @CsvSource(delimiter = '|', value = {
-            "listar pedidos sin token | GET | /api/pedidos | - | 401",
-            "cliente no lista todos los pedidos | GET | /api/pedidos | CLIENTE:2 | 403",
-            "admin lista todos los pedidos | GET | /api/pedidos | ADMIN:1 | 200",
-            "cliente crea pedido | POST | /api/pedidos | CLIENTE:2 | 200",
-            "cliente abre un pedido (el dueño lo revisa el controlador) | GET | /api/pedidos/5 | CLIENTE:2 | 200",
-            "cliente ve sus pedidos | GET | /api/pedidos/usuario/2 | CLIENTE:2 | 200",
-            "cliente no ve pedidos de otro | GET | /api/pedidos/usuario/1 | CLIENTE:2 | 403",
-            "cliente no cambia estados | PATCH | /api/pedidos/5/estado | CLIENTE:2 | 403",
-            "admin cambia estados | PATCH | /api/pedidos/5/estado | ADMIN:1 | 200",
-            "servicio de pagos marca como pagado | PATCH | /api/pedidos/5/estado | SERVICIO:pagos-service | 200"
+            "listar pedidos sin token | GET | /api/v1/pedidos | - | 401",
+            "cliente no lista todos los pedidos | GET | /api/v1/pedidos | CLIENTE:2 | 403",
+            "admin lista todos los pedidos | GET | /api/v1/pedidos | ADMIN:1 | 200",
+            "cliente crea pedido | POST | /api/v1/pedidos | CLIENTE:2 | 200",
+            "cliente abre un pedido (el dueño lo revisa el controlador) | GET | /api/v1/pedidos/5 | CLIENTE:2 | 200",
+            "cliente ve sus pedidos | GET | /api/v1/pedidos/usuario/2 | CLIENTE:2 | 200",
+            "cliente no ve pedidos de otro | GET | /api/v1/pedidos/usuario/1 | CLIENTE:2 | 403",
+            "cliente no cambia estados | PATCH | /api/v1/pedidos/5/estado | CLIENTE:2 | 403",
+            "admin cambia estados | PATCH | /api/v1/pedidos/5/estado | ADMIN:1 | 200",
+            "vendedor lista todos los pedidos | GET | /api/v1/pedidos | VENDEDOR:3 | 200",
+            "vendedor abre el detalle de cualquier pedido | GET | /api/v1/pedidos/5 | VENDEDOR:3 | 200",
+            "vendedor no cambia estados | PATCH | /api/v1/pedidos/5/estado | VENDEDOR:3 | 403",
+            "servicio de pagos marca como pagado | PATCH | /api/v1/pedidos/5/estado | SERVICIO:pagos-service | 200"
     })
     @DisplayName("permisos por ruta y rol")
     void permisos(String caso, String metodo, String ruta, String quien, int esperado) throws Exception {
@@ -67,26 +70,26 @@ class FiltroJwtTest {
     @DisplayName("un token firmado con otra clave se rechaza")
     void tokenConOtraClave() throws Exception {
         String falso = token("otra-clave-distinta-de-32-caracteres-o-mas!!", "1", "ADMIN", Instant.now().plusSeconds(600));
-        assertEquals(401, llamar("GET", "/api/pedidos", falso));
+        assertEquals(401, llamar("GET", "/api/v1/pedidos", falso));
     }
 
     @Test
     @DisplayName("un token vencido se rechaza")
     void tokenVencido() throws Exception {
         String vencido = token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60));
-        assertEquals(401, llamar("GET", "/api/pedidos", vencido));
+        assertEquals(401, llamar("GET", "/api/v1/pedidos", vencido));
     }
 
     @Test
     @DisplayName("un token mal formado se rechaza")
     void tokenMalFormado() throws Exception {
-        assertEquals(401, llamar("GET", "/api/pedidos", "esto.no.es-un-jwt"));
+        assertEquals(401, llamar("GET", "/api/v1/pedidos", "esto.no.es-un-jwt"));
     }
 
     @Test
     @DisplayName("el usuario y el rol quedan disponibles para el controlador, tomados del token")
     void atributosDeLaPeticion() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/pedidos");
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/pedidos");
         req.addHeader("Authorization", "Bearer " + valido("1", "ADMIN"));
         req.addHeader("X-Usuario-Id", "999"); // una cabecera falsa no debe contar
         filtro.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
@@ -97,7 +100,7 @@ class FiltroJwtTest {
     @Test
     @DisplayName("el rechazo responde JSON con el formato de errores del proyecto")
     void formatoDelError() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/pedidos");
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/pedidos");
         MockHttpServletResponse res = new MockHttpServletResponse();
         filtro.doFilter(req, res, new MockFilterChain());
         assertEquals(401, res.getStatus());

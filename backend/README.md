@@ -72,78 +72,94 @@ Para levantar un servicio por separado, entrar a su carpeta y ejecutar `mvn spri
 
 Se cargan la primera vez que arranca cada servicio, si las tablas están vacías.
 
-- Usuarios: `admin@artcrate.cl` / `Admin123` (ADMIN), `cliente@artcrate.cl` / `Cliente123` (CLIENTE, id 2) y `encargado@artcrate.cl` / `Encargado123` (ENCARGADO).
+- Usuarios: `admin@artcrate.cl` / `Admin123` (ADMIN), `cliente@artcrate.cl` / `Cliente123` (CLIENTE, id 2) y `vendedor@artcrate.cl` / `Vendedor123` (VENDEDOR). Si la base viene de una versión anterior, el antiguo ENCARGADO se convierte en VENDEDOR al arrancar.
 
 ## Roles
 
-| Puede | CLIENTE | ENCARGADO | ADMIN |
+| Puede | CLIENTE | VENDEDOR | ADMIN |
 |---|---|---|---|
-| Comprar y ver sus propios pedidos | sí | sí | sí |
-| Gestionar productos, categorías, stock y estados de pedidos | no | sí | sí |
-| Ver usuarios, y pedidos y pagos de otros | no | sí | sí |
+| Ver el catálogo (público, sin sesión) | sí | sí | sí |
+| Comprar y ver sus propios carrito, pedidos y pagos | sí | sí | sí |
+| Ver la lista y el detalle de productos y de pedidos (de todos) | no | sí (solo lectura) | sí |
+| Crear, editar o desactivar productos, categorías y stock | no | no | sí |
+| Cambiar el estado de un pedido | no | no | sí |
+| Ver usuarios | no | sí (solo lectura) | sí |
 | Cambiar roles y desactivar usuarios (nunca la propia cuenta) | no | no | sí |
+
+## Seguridad (JWT)
+
+- **Login:** `POST /api/v1/usuarios/login` valida el correo y la contraseña (guardada con BCrypt) y devuelve un token JWT firmado (HS256) junto con el usuario. Si falla el correo o la clave, el mensaje es el mismo para no revelar cuál fue.
+- **Contenido del token:** `sub` (id del usuario), `rol`, `correo`, `iat` y `exp` (vence a las 8 horas). La clave de firma es `artcrate.jwt.secret` (variable de entorno `JWT_SECRET` en producción, mínimo 32 caracteres) y es la misma en el gateway y en todos los servicios.
+- **Uso:** el front envía `Authorization: Bearer <token>` en cada llamada.
+- **Renovación:** `POST /api/v1/usuarios/renovar` con un token vigente devuelve uno nuevo. El rol y el estado se leen de la base de datos, no del token viejo: si el usuario fue desactivado o le cambiaron el rol, no se renueva. Un token vencido no se puede renovar (hay que iniciar sesión de nuevo).
+- **Dos controles:** el gateway valida el token y los permisos antes de enrutar, y cada servicio vuelve a validarlo (defensa en profundidad), así que un servicio tampoco acepta peticiones directas sin permiso. El usuario y el rol salen solo del token.
+- **Entre servicios:** cuando un servicio llama a otro (Feign), envía un token propio de 5 minutos con rol `SERVICIO`.
+- **Rutas públicas:** login, registro, lectura del catálogo y del stock, y Swagger. Todo lo demás exige sesión.
+- **Respuestas:** `401` si falta el token o es inválido o está vencido; `403` si el token es válido pero el rol no tiene permiso; los clientes solo pueden ver sus propios datos (`/carritos/{id}`, `/pedidos/usuario/{id}`).
+
 - Catálogo: 5 categorías y 48 productos (ids 1 a 48), con precios en CLP y ficha técnica (marca, formato y contenido). Los 22 que tienen foto quedan activos y el resto desactivado. Si la base es de una versión anterior, al arrancar se actualiza.
 - Inventario: stock para los productos 1 a 48.
 
 ## Endpoints
 
-Todas las rutas se llaman a través del gateway (`http://localhost:8080`).
+Todas las rutas llevan la versión de la API (`/api/v1/...`) y se llaman a través del gateway (`http://localhost:8080`). Salvo las públicas, exigen `Authorization: Bearer <token>`.
 
 ### Usuarios
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/api/usuarios/registro` | Registrar cliente |
-| POST | `/api/usuarios/login` | Iniciar sesión |
-| GET | `/api/usuarios` | Listar usuarios |
-| GET, PUT, DELETE | `/api/usuarios/{id}` | Obtener, actualizar o eliminar |
+| POST | `/api/v1/usuarios/registro` | Registrar cliente |
+| POST | `/api/v1/usuarios/login` | Iniciar sesión (devuelve el token JWT) |
+| POST | `/api/v1/usuarios/renovar` | Renovar el token JWT (requiere un token vigente) |
+| GET | `/api/v1/usuarios` | Listar usuarios |
+| GET, PUT, DELETE | `/api/v1/usuarios/{id}` | Obtener, actualizar o eliminar |
 
 ### Catálogo
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET, POST | `/api/categorias` | Listar o crear categorías |
-| GET, PUT, DELETE | `/api/categorias/{id}` | Obtener, actualizar o eliminar |
-| GET | `/api/productos?categoriaId=&q=` | Listar productos (filtros opcionales) |
-| POST | `/api/productos` | Crear producto |
-| GET, PUT, DELETE | `/api/productos/{id}` | Obtener, actualizar (también para desactivar) o eliminar. El DELETE siempre responde 409: los productos no se eliminan para conservar el historial de pedidos |
+| GET, POST | `/api/v1/categorias` | Listar o crear categorías |
+| GET, PUT, DELETE | `/api/v1/categorias/{id}` | Obtener, actualizar o eliminar |
+| GET | `/api/v1/productos?categoriaId=&q=` | Listar productos (filtros opcionales) |
+| POST | `/api/v1/productos` | Crear producto |
+| GET, PUT, DELETE | `/api/v1/productos/{id}` | Obtener, actualizar (también para desactivar) o eliminar. El DELETE siempre responde 409: los productos no se eliminan para conservar el historial de pedidos |
 
 ### Inventario
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/inventario` | Stock de todos los productos |
-| GET, PUT | `/api/inventario/{productoId}` | Ver o fijar el stock |
-| POST | `/api/inventario/descontar` | Descontar una lista de productos (todo o nada) |
-| POST | `/api/inventario/reponer` | Reponer stock |
+| GET | `/api/v1/inventario` | Stock de todos los productos |
+| GET, PUT | `/api/v1/inventario/{productoId}` | Ver o fijar el stock |
+| POST | `/api/v1/inventario/descontar` | Descontar una lista de productos (todo o nada) |
+| POST | `/api/v1/inventario/reponer` | Reponer stock |
 
 ### Carrito
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/carritos/{usuarioId}` | Ver el carrito |
-| POST | `/api/carritos/{usuarioId}/items` | Agregar un producto |
-| PUT | `/api/carritos/{usuarioId}/items/{productoId}` | Cambiar la cantidad |
-| DELETE | `/api/carritos/{usuarioId}/items/{productoId}` | Quitar un producto |
-| DELETE | `/api/carritos/{usuarioId}` | Vaciar el carrito |
+| GET | `/api/v1/carritos/{usuarioId}` | Ver el carrito |
+| POST | `/api/v1/carritos/{usuarioId}/items` | Agregar un producto |
+| PUT | `/api/v1/carritos/{usuarioId}/items/{productoId}` | Cambiar la cantidad |
+| DELETE | `/api/v1/carritos/{usuarioId}/items/{productoId}` | Quitar un producto |
+| DELETE | `/api/v1/carritos/{usuarioId}` | Vaciar el carrito |
 
 ### Pedidos
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/api/pedidos` | Crear pedido desde el carrito |
-| GET | `/api/pedidos` | Listar pedidos |
-| GET | `/api/pedidos/{id}` | Ver un pedido |
-| GET | `/api/pedidos/usuario/{usuarioId}` | Pedidos de un usuario |
-| PATCH | `/api/pedidos/{id}/estado` | Cambiar el estado |
+| POST | `/api/v1/pedidos` | Crear pedido desde el carrito |
+| GET | `/api/v1/pedidos` | Listar pedidos |
+| GET | `/api/v1/pedidos/{id}` | Ver un pedido |
+| GET | `/api/v1/pedidos/usuario/{usuarioId}` | Pedidos de un usuario |
+| PATCH | `/api/v1/pedidos/{id}/estado` | Cambiar el estado |
 
 ### Pagos
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| POST | `/api/pagos` | Pagar un pedido (`TARJETA` o `TRANSFERENCIA`) |
-| GET | `/api/pagos/{id}` | Ver un pago |
-| GET | `/api/pagos/pedido/{pedidoId}` | Pagos de un pedido |
+| POST | `/api/v1/pagos` | Pagar un pedido (`TARJETA` o `TRANSFERENCIA`) |
+| GET | `/api/v1/pagos/{id}` | Ver un pago |
+| GET | `/api/v1/pagos/pedido/{pedidoId}` | Pagos de un pedido |
 
 La colección de Postman está en `postman/collections/ArtCrate - API de microservicios/` (formato YAML de Postman). La carpeta "0 - Flujo de compra" recorre una compra completa.
 
@@ -153,7 +169,8 @@ La colección de Postman está en `postman/collections/ArtCrate - API de microse
 - El carrito no permite superar el stock ni agregar productos inexistentes o inactivos.
 - El stock se descuenta al crear el pedido, no al agregar al carrito.
 - Estados del pedido: `PENDIENTE_PAGO`, `PAGADO`, `ENVIADO`, `ENTREGADO` y `CANCELADO` (solo desde `PENDIENTE_PAGO`, repone el stock).
-- Solo se puede pagar un pedido en `PENDIENTE_PAGO`. El pago siempre se aprueba (es simulado).
+- Solo se puede pagar un pedido en `PENDIENTE_PAGO`. El pago es simulado: con tarjeta puede ser aprobado o rechazado según la tarjeta de prueba (un pago rechazado no cambia el pedido, que sigue en `PENDIENTE_PAGO`); la transferencia se aprueba.
+- Los productos y los usuarios no se eliminan para conservar el historial de pedidos: se desactivan (`activo = false`) y su `DELETE` responde 409.
 
 ## Errores
 
@@ -163,7 +180,22 @@ Todos los servicios y el gateway responden los errores con el mismo formato:
 { "timestamp": "2026-10-07T23:47:09.944", "status": 409, "error": "Conflict", "message": "Stock insuficiente para el producto 3" }
 ```
 
-Códigos usados: 201 al crear, 204 al borrar, 400 datos inválidos, 401 login incorrecto, 404 no existe, 409 conflicto y 503 cuando un servicio no está disponible.
+Códigos usados: 201 al crear, 204 al borrar, 400 datos inválidos, 401 sin sesión, token inválido o login incorrecto, 403 sin permiso, 404 no existe, 409 conflicto y 503 cuando un servicio no está disponible.
+
+## Pruebas
+
+Pruebas unitarias con JUnit 5 y Mockito (lógica de negocio de cada servicio y filtros de seguridad JWT del gateway y de los servicios):
+
+```bash
+mvn test
+```
+
+Para ver la cobertura con Jacoco, sin modificar los `pom.xml`:
+
+```bash
+mvn org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.12:report
+# informe de cada módulo: <servicio>/target/site/jacoco/index.html
+```
 
 ## Estructura del repositorio
 

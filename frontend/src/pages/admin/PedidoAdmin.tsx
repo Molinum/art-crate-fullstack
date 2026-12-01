@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useConfirmar } from '../../components/admin/useConfirmar'
 import { DetallePedido } from '../../components/DetallePedido'
 import { Cargando, ErrorApi } from '../../components/Estado'
-import { ETIQUETA_ESTADO } from '../../data/negocio'
+import { useSesion } from '../../context/SesionContext'
+import { ETIQUETA_ESTADO, esAdmin } from '../../data/negocio'
 import { useApi } from '../../hooks'
 import { pagosApi, pedidosApi, usuariosApi } from '../../services/artcrate.service'
 import type { EstadoPedido } from '../../types'
@@ -14,6 +15,8 @@ const TEXTO_BOTON: Partial<Record<EstadoPedido, string>> = { ENVIADO: 'Marcar co
 
 export function PedidoAdmin() {
   const { id } = useParams()
+  const { usuario } = useSesion()
+  const puedeGestionar = !!usuario && esAdmin(usuario.rol) // el vendedor solo consulta el pedido
   const [version, setVersion] = useState(0)
   const pedido = useApi(() => pedidosApi.obtener(Number(id)), [id, version])
   const pagos = useApi(() => pagosApi.delPedido(Number(id)), [id, version])
@@ -61,7 +64,7 @@ export function PedidoAdmin() {
         pedido={p}
         pago={pagos.datos?.find((x) => x.estado === 'APROBADO') ?? null}
         cliente={cliente.datos}
-        acciones={
+        acciones={!puedeGestionar ? undefined : (
           <section className="card formulario-card mb-4"><div className="card-body">
             <h2 className="h5">Gestionar pedido</h2>
             {siguiente || p.estado === 'PENDIENTE_PAGO' ? (
@@ -86,7 +89,7 @@ export function PedidoAdmin() {
             )}
             {p.estado === 'PENDIENTE_PAGO' && <p className="small text-secondary mt-2 mb-0">El pedido sigue esperando el pago del cliente; solo se puede cancelar.</p>}
           </div></section>
-        }
+        )}
       />
       {dialogo}
     </>

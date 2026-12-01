@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Campo } from '../../components/Campo'
 import { Cargando, ErrorApi } from '../../components/Estado'
+import { useSesion } from '../../context/SesionContext'
+import { esAdmin } from '../../data/negocio'
 import { useApi } from '../../hooks'
 import { catalogoApi, inventarioApi, urlImagen } from '../../services/artcrate.service'
 
@@ -45,6 +47,8 @@ interface EstadoNavegacion {
 export function ProductoForm() {
   const { id } = useParams()
   const editando = !!id
+  const { usuario } = useSesion()
+  const soloLectura = !usuario || !esAdmin(usuario.rol) // el vendedor ve el producto, pero no lo modifica
   const navegar = useNavigate()
   const pendiente = useLocation().state as EstadoNavegacion | null
   const stockPendiente = pendiente?.stock
@@ -127,15 +131,17 @@ export function ProductoForm() {
       <nav aria-label="breadcrumb">
         <ol className="breadcrumb">
           <li className="breadcrumb-item"><Link to="/admin/productos">Productos</Link></li>
-          <li className="breadcrumb-item active">{editando ? f.nombre || 'Editar' : 'Nuevo'}</li>
+          <li className="breadcrumb-item active">{editando ? f.nombre || (soloLectura ? 'Detalle' : 'Editar') : 'Nuevo'}</li>
         </ol>
       </nav>
-      <h1 className="mb-4">{editando ? 'Editar producto' : 'Nuevo producto'}</h1>
+      <h1 className="mb-4">{soloLectura ? 'Detalle del producto' : editando ? 'Editar producto' : 'Nuevo producto'}</h1>
 
       {error && <ErrorApi mensaje={error} />}
       {intentado && ORDEN.some((c) => errores[c]) && <ErrorApi mensaje="Revisa los campos marcados." />}
 
       <form onSubmit={guardar} noValidate>
+        {/* fieldset disabled bloquea todos los campos y botones de adentro: así el vendedor no puede cambiar nada */}
+        <fieldset disabled={soloLectura}>
         <div className="row g-4">
           <div className="col-lg-7">
             <div className="card formulario-card p-4">
@@ -182,13 +188,17 @@ export function ProductoForm() {
                 <input id="activo" className="form-check-input" type="checkbox" checked={f.activo} onChange={(e) => setF({ ...f, activo: e.target.checked })} />
                 <label className="form-check-label" htmlFor="activo">Producto activo (visible en la tienda)</label>
               </div>
-              <div className="d-flex gap-2">
-                <button className="btn btn-primary" type="submit" disabled={guardando}>{guardando ? 'Guardando...' : 'Guardar'}</button>
-                <Link className="btn btn-outline-secondary" to="/admin/productos">Cancelar</Link>
-              </div>
+              {!soloLectura && (
+                <div className="d-flex gap-2">
+                  <button className="btn btn-primary" type="submit" disabled={guardando}>{guardando ? 'Guardando...' : 'Guardar'}</button>
+                  <Link className="btn btn-outline-secondary" to="/admin/productos">Cancelar</Link>
+                </div>
+              )}
             </div>
           </div>
         </div>
+        </fieldset>
+        {soloLectura && <Link className="btn btn-outline-secondary mt-3" to="/admin/productos">Volver a la lista</Link>}
       </form>
     </>
   )

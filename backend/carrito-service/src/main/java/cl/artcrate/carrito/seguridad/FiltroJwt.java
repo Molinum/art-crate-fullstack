@@ -39,7 +39,7 @@ public class FiltroJwt extends OncePerRequestFilter {
     public static final String ATRIBUTO_ROL = "artcrate.rol";
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Pattern PROPIO = Pattern.compile("^/api/carritos/(\\d+)(?:/.*)?$");
+    private static final Pattern PROPIO = Pattern.compile("^/api/v1/carritos/(\\d+)(?:/.*)?$");
 
     private final SecretKey clave;
 

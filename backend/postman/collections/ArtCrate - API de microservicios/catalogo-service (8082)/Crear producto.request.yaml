@@ -1,6 +1,6 @@
 $kind: http-request
 description: Guarda el id en la variable productoNuevoId.
-url: "{{url}}/api/productos"
+url: "{{url}}/api/v1/productos"
 method: POST
 headers:
   Content-Type: application/json

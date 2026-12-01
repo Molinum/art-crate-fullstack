@@ -20,13 +20,13 @@ export interface Respuesta {
 }
 
 export const ENDPOINTS: Endpoint[] = [
-  { etiqueta: 'Categorías', metodo: 'GET', ruta: '/api/categorias' },
-  { etiqueta: 'Productos', metodo: 'GET', ruta: '/api/productos' },
-  { etiqueta: 'Inventario', metodo: 'GET', ruta: '/api/inventario' },
-  { etiqueta: 'Usuarios', metodo: 'GET', ruta: '/api/usuarios' },
-  { etiqueta: 'Pedidos', metodo: 'GET', ruta: '/api/pedidos' },
-  { etiqueta: 'Carrito (usuario 1)', metodo: 'GET', ruta: '/api/carritos/1' },
-  { etiqueta: 'Pago (id 1)', metodo: 'GET', ruta: '/api/pagos/1' },
+  { etiqueta: 'Categorías', metodo: 'GET', ruta: '/api/v1/categorias' },
+  { etiqueta: 'Productos', metodo: 'GET', ruta: '/api/v1/productos' },
+  { etiqueta: 'Inventario', metodo: 'GET', ruta: '/api/v1/inventario' },
+  { etiqueta: 'Usuarios', metodo: 'GET', ruta: '/api/v1/usuarios' },
+  { etiqueta: 'Pedidos', metodo: 'GET', ruta: '/api/v1/pedidos' },
+  { etiqueta: 'Carrito (usuario 1)', metodo: 'GET', ruta: '/api/v1/carritos/1' },
+  { etiqueta: 'Pago (id 1)', metodo: 'GET', ruta: '/api/v1/pagos/1' },
 ]
 
 export async function llamarApi(

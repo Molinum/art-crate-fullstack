@@ -1,4 +1,4 @@
 $kind: http-request
-url: "{{url}}/api/categorias/{{categoriaNuevaId}}"
+url: "{{url}}/api/v1/categorias/{{categoriaNuevaId}}"
 method: DELETE
 order: 5000

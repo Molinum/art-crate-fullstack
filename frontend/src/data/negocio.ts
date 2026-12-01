@@ -2,10 +2,11 @@ import type { EstadoPedido, Rol } from '../types'
 
 // Reglas de negocio compartidas por las vistas de cliente y de administración
 
-export const ETIQUETA_ROL: Record<Rol, string> = { ADMIN: 'Administrador', ENCARGADO: 'Encargado de tienda', CLIENTE: 'Cliente' }
+export const ETIQUETA_ROL: Record<Rol, string> = { ADMIN: 'Administrador', VENDEDOR: 'Vendedor', CLIENTE: 'Cliente' }
 
-// Quienes entran al panel; la gestión de usuarios es solo del administrador
-export const esPersonal = (rol: Rol) => rol === 'ADMIN' || rol === 'ENCARGADO'
+// Quienes entran al panel. El vendedor solo consulta productos y pedidos; todo lo demás es del administrador
+export const esPersonal = (rol: Rol) => rol === 'ADMIN' || rol === 'VENDEDOR'
+export const esAdmin = (rol: Rol) => rol === 'ADMIN'
 
 export const STOCK_BAJO = 5 // desde esta cantidad hacia abajo se avisa "stock bajo"
 

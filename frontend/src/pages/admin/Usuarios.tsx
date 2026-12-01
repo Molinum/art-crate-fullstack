@@ -13,18 +13,18 @@ import type { Usuario } from '../../types'
 const FILTROS = [
   { clave: '', texto: 'Todos' },
   { clave: 'ADMIN', texto: 'Administradores' },
-  { clave: 'ENCARGADO', texto: 'Encargados' },
+  { clave: 'VENDEDOR', texto: 'Vendedores' },
   { clave: 'CLIENTE', texto: 'Clientes' },
   { clave: 'INACTIVOS', texto: 'Desactivados' },
 ]
 
-const ROLES: Usuario['rol'][] = ['CLIENTE', 'ENCARGADO', 'ADMIN']
+const ROLES: Usuario['rol'][] = ['CLIENTE', 'VENDEDOR', 'ADMIN']
 
 // Qué podrá hacer la persona con cada rol (se muestra antes de confirmar el cambio)
 const ALCANCE: Record<Usuario['rol'], string> = {
   CLIENTE: 'solo podrá comprar y ver sus propios pedidos',
-  ENCARGADO: 'podrá gestionar productos, categorías, stock y pedidos, pero no usuarios',
-  ADMIN: 'podrá gestionar todo, incluidos los usuarios y tu propio acceso',
+  VENDEDOR: 'solo podrá consultar la lista y el detalle de productos y de pedidos, sin modificar nada',
+  ADMIN: 'tendrá acceso total: productos, categorías, stock, pedidos y usuarios',
 }
 
 export function Usuarios() {

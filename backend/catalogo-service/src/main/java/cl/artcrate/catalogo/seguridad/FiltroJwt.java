@@ -77,12 +77,12 @@ public class FiltroJwt extends OncePerRequestFilter {
     private boolean esPublica(String metodo, String ruta) {
         if ("OPTIONS".equals(metodo)) return true;
         if (ruta.startsWith("/v3/") || ruta.startsWith("/swagger") || ruta.startsWith("/webjars/")) return true;
-        return "GET".equals(metodo) && (ruta.startsWith("/api/productos") || ruta.startsWith("/api/categorias"));
+        return "GET".equals(metodo) && (ruta.startsWith("/api/v1/productos") || ruta.startsWith("/api/v1/categorias"));
     }
 
     private boolean permitido(String metodo, String ruta, String usuarioId, String rol) {
         boolean privilegiado = "ADMIN".equals(rol) || "SERVICIO".equals(rol);
-        return privilegiado || "ENCARGADO".equals(rol); // crear, editar y eliminar es del personal de la tienda
+        return privilegiado; // crear, editar y eliminar es del administrador; el vendedor solo lee (y la lectura es pública)
     }
 
     private Claims leerToken(String cabecera) {

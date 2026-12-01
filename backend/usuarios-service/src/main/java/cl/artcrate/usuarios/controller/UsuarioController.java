@@ -6,6 +6,7 @@ import cl.artcrate.usuarios.dto.LoginResponse;
 import cl.artcrate.usuarios.dto.RegistroRequest;
 import cl.artcrate.usuarios.dto.UsuarioResponse;
 import cl.artcrate.usuarios.seguridad.FiltroJwt;
+import cl.artcrate.usuarios.exception.ProhibidoException;
 import cl.artcrate.usuarios.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,9 +24,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/usuarios. El controlador solo recibe la petición y delega en el servicio. */
+/** Endpoints REST de /api/v1/usuarios. El controlador solo recibe la petición y delega en el servicio. */
 @RestController
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @Tag(name = "Usuarios", description = "Registro, login y gestión de usuarios")
 public class UsuarioController {
 
@@ -46,6 +47,18 @@ public class UsuarioController {
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest datos) {
         return service.login(datos);
+    }
+
+    @Operation(summary = "Renovar el token JWT",
+            description = "Con un token vigente (Authorization: Bearer) devuelve uno nuevo con el rol actual del usuario. "
+                    + "Un token vencido no se puede renovar: hay que iniciar sesión de nuevo.")
+    @PostMapping("/renovar")
+    public LoginResponse renovar(HttpServletRequest req) {
+        // quién renueva sale del token, nunca del cuerpo de la petición; los servicios (rol SERVICIO) no tienen sesión de usuario
+        if ("SERVICIO".equals(req.getAttribute(FiltroJwt.ATRIBUTO_ROL))) {
+            throw new ProhibidoException("Solo un usuario con sesión puede renovar su token");
+        }
+        return service.renovar(Long.valueOf((String) req.getAttribute(FiltroJwt.ATRIBUTO_USUARIO)));
     }
 
     @Operation(summary = "Listar todos los usuarios")

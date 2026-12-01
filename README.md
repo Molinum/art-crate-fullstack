@@ -42,7 +42,7 @@ El backend los crea la primera vez que arranca:
 
 - Administrador: `admin@artcrate.cl` / `Admin123`
 - Cliente: `cliente@artcrate.cl` / `Cliente123`
-- Encargado de tienda: `encargado@artcrate.cl` / `Encargado123`
+- Vendedor (solo lectura de productos y pedidos): `vendedor@artcrate.cl` / `Vendedor123`
 
 ## Más información
 

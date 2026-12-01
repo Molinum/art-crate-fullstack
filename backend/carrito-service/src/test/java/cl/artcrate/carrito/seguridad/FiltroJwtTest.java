@@ -46,13 +46,13 @@ class FiltroJwtTest {
     // quien: "-" = sin token, o "ROL:idUsuario"
     @ParameterizedTest(name = "{0}: {1} {2} como {3} -> {4}")
     @CsvSource(delimiter = '|', value = {
-            "carrito sin token | GET | /api/carritos/2 | - | 401",
-            "cliente ve su carrito | GET | /api/carritos/2 | CLIENTE:2 | 200",
-            "cliente agrega a su carrito | POST | /api/carritos/2/items | CLIENTE:2 | 200",
-            "cliente no ve carrito ajeno | GET | /api/carritos/1 | CLIENTE:2 | 403",
-            "cliente no modifica carrito ajeno | DELETE | /api/carritos/1/items/3 | CLIENTE:2 | 403",
-            "admin ve cualquier carrito | GET | /api/carritos/2 | ADMIN:1 | 200",
-            "servicio vacía el carrito | DELETE | /api/carritos/2 | SERVICIO:pedidos-service | 200"
+            "carrito sin token | GET | /api/v1/carritos/2 | - | 401",
+            "cliente ve su carrito | GET | /api/v1/carritos/2 | CLIENTE:2 | 200",
+            "cliente agrega a su carrito | POST | /api/v1/carritos/2/items | CLIENTE:2 | 200",
+            "cliente no ve carrito ajeno | GET | /api/v1/carritos/1 | CLIENTE:2 | 403",
+            "cliente no modifica carrito ajeno | DELETE | /api/v1/carritos/1/items/3 | CLIENTE:2 | 403",
+            "admin ve cualquier carrito | GET | /api/v1/carritos/2 | ADMIN:1 | 200",
+            "servicio vacía el carrito | DELETE | /api/v1/carritos/2 | SERVICIO:pedidos-service | 200"
     })
     @DisplayName("permisos por ruta y rol")
     void permisos(String caso, String metodo, String ruta, String quien, int esperado) throws Exception {
@@ -64,26 +64,26 @@ class FiltroJwtTest {
     @DisplayName("un token firmado con otra clave se rechaza")
     void tokenConOtraClave() throws Exception {
         String falso = token("otra-clave-distinta-de-32-caracteres-o-mas!!", "1", "ADMIN", Instant.now().plusSeconds(600));
-        assertEquals(401, llamar("GET", "/api/carritos/2", falso));
+        assertEquals(401, llamar("GET", "/api/v1/carritos/2", falso));
     }
 
     @Test
     @DisplayName("un token vencido se rechaza")
     void tokenVencido() throws Exception {
         String vencido = token(SECRETO, "1", "ADMIN", Instant.now().minusSeconds(60));
-        assertEquals(401, llamar("GET", "/api/carritos/2", vencido));
+        assertEquals(401, llamar("GET", "/api/v1/carritos/2", vencido));
     }
 
     @Test
     @DisplayName("un token mal formado se rechaza")
     void tokenMalFormado() throws Exception {
-        assertEquals(401, llamar("GET", "/api/carritos/2", "esto.no.es-un-jwt"));
+        assertEquals(401, llamar("GET", "/api/v1/carritos/2", "esto.no.es-un-jwt"));
     }
 
     @Test
     @DisplayName("el usuario y el rol quedan disponibles para el controlador, tomados del token")
     void atributosDeLaPeticion() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/carritos/2");
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/carritos/2");
         req.addHeader("Authorization", "Bearer " + valido("1", "ADMIN"));
         req.addHeader("X-Usuario-Id", "999"); // una cabecera falsa no debe contar
         filtro.doFilter(req, new MockHttpServletResponse(), new MockFilterChain());
@@ -94,7 +94,7 @@ class FiltroJwtTest {
     @Test
     @DisplayName("el rechazo responde JSON con el formato de errores del proyecto")
     void formatoDelError() throws Exception {
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/carritos/2");
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/carritos/2");
         MockHttpServletResponse res = new MockHttpServletResponse();
         filtro.doFilter(req, res, new MockFilterChain());
         assertEquals(401, res.getStatus());

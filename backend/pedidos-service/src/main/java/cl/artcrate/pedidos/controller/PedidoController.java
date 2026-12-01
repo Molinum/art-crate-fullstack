@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/pedidos. */
+/** Endpoints REST de /api/v1/pedidos. */
 @RestController
-@RequestMapping("/api/pedidos")
+@RequestMapping("/api/v1/pedidos")
 @Tag(name = "Pedidos", description = "Pedidos de compra y sus estados")
 public class PedidoController {
 
@@ -51,7 +51,7 @@ public class PedidoController {
     @GetMapping("/{id}")
     public PedidoResponse obtener(@PathVariable Long id, HttpServletRequest req) {
         PedidoResponse pedido = service.obtener(id);
-        if (!"ENCARGADO".equals(req.getAttribute(FiltroJwt.ATRIBUTO_ROL))) {
+        if (!"VENDEDOR".equals(req.getAttribute(FiltroJwt.ATRIBUTO_ROL))) {
             exigirPropio(req, pedido.usuarioId());
         }
         return pedido;

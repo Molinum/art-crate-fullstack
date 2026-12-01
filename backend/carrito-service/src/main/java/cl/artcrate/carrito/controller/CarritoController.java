@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints REST de /api/carritos/{usuarioId}. */
+/** Endpoints REST de /api/v1/carritos/{usuarioId}. */
 @RestController
-@RequestMapping("/api/carritos/{usuarioId}")
+@RequestMapping("/api/v1/carritos/{usuarioId}")
 @Tag(name = "Carrito", description = "Carrito de compras de cada usuario")
 public class CarritoController {
 

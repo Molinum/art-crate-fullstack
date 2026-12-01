@@ -1,6 +1,6 @@
 $kind: http-request
 description: Descuenta el stock, guarda el pedido PENDIENTE_PAGO y vacía el carrito. Guarda el id en pedidoId.
-url: "{{url}}/api/pedidos"
+url: "{{url}}/api/v1/pedidos"
 method: POST
 headers:
   Content-Type: application/json

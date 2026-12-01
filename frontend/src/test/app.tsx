@@ -12,7 +12,7 @@ import type { Carrito, Pedido, Producto, Usuario } from '../types'
 export const cliente: Usuario = {
   id: 2, nombre: 'Camila', apellido: 'Rojas', correo: 'camila@artcrate.cl', telefono: null, region: null, rol: 'CLIENTE', activo: true,
 }
-export const encargado: Usuario = { ...cliente, id: 3, nombre: 'Eduardo', apellido: 'Soto', correo: 'eduardo@artcrate.cl', rol: 'ENCARGADO' }
+export const vendedor: Usuario = { ...cliente, id: 3, nombre: 'Eduardo', apellido: 'Soto', correo: 'eduardo@artcrate.cl', rol: 'VENDEDOR' }
 export const admin: Usuario = { ...cliente, id: 1, nombre: 'Ana', apellido: 'Admin', correo: 'admin@artcrate.cl', rol: 'ADMIN' }
 
 export const producto = (id: number, extra: Partial<Producto> = {}): Producto => ({

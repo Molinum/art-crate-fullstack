@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../test/api'
-import { admin, carrito, cliente, encargado, montarApp } from '../test/app'
+import { admin, carrito, cliente, vendedor, montarApp } from '../test/app'
 
 vi.mock('../services/artcrate.service', async (original) =>
   (await import('../test/api')).conApiFalsa(await original<typeof import('../services/artcrate.service')>()))
@@ -48,7 +48,7 @@ describe('Login', () => {
 
   it.each([
     ['administrador', admin],
-    ['encargado', encargado],
+    ['vendedor', vendedor],
   ])('el %s entra directo al panel de administración', async (_nombre, personal) => {
     login().mockResolvedValue({ token: 'jwt', usuario: personal })
     const u = montarApp('/login')

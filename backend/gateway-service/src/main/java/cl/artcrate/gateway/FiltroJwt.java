@@ -34,7 +34,7 @@ import reactor.core.publisher.Mono;
 @Component
 public class FiltroJwt implements GlobalFilter, Ordered {
 
-    private static final Pattern ID_EN_RUTA = Pattern.compile("^/api/(?:usuarios|carritos|pedidos/usuario)/(\\d+)(?:/.*)?$");
+    private static final Pattern ID_EN_RUTA = Pattern.compile("^/api/v1/(?:usuarios|carritos|pedidos/usuario)/(\\d+)(?:/.*)?$");
 
     private final SecretKey clave;
     private final ObjectMapper mapper;
@@ -69,37 +69,36 @@ public class FiltroJwt implements GlobalFilter, Ordered {
     private boolean esPublica(HttpMethod metodo, String ruta) {
         if (HttpMethod.OPTIONS.equals(metodo)) return true; // preflight de CORS
         if (ruta.startsWith("/docs/") || ruta.startsWith("/v3/") || ruta.startsWith("/swagger") || ruta.startsWith("/webjars/")) return true;
-        if (HttpMethod.POST.equals(metodo) && (ruta.equals("/api/usuarios/login") || ruta.equals("/api/usuarios/registro"))) return true;
+        if (HttpMethod.POST.equals(metodo) && (ruta.equals("/api/v1/usuarios/login") || ruta.equals("/api/v1/usuarios/registro"))) return true;
         boolean lectura = HttpMethod.GET.equals(metodo);
-        return lectura && (ruta.startsWith("/api/productos") || ruta.startsWith("/api/categorias") || ruta.startsWith("/api/inventario"));
+        return lectura && (ruta.startsWith("/api/v1/productos") || ruta.startsWith("/api/v1/categorias") || ruta.startsWith("/api/v1/inventario"));
     }
 
     private boolean tienePermiso(HttpMethod metodo, String ruta, String usuarioId, String rol) {
         if ("ADMIN".equals(rol)) return true;
-        if ("ENCARGADO".equals(rol) && esDeLaTienda(metodo, ruta)) return true;
-        // El resto de las reglas valen para cualquier usuario con sesión (también el encargado, como comprador)
+        if ("VENDEDOR".equals(rol) && esDeVentas(metodo, ruta)) return true;
+        // El resto de las reglas valen para cualquier usuario con sesión (también el vendedor, como comprador)
         // Un cliente solo puede ver SU usuario, SU carrito y SUS pedidos
         var coincidencia = ID_EN_RUTA.matcher(ruta);
         if (coincidencia.matches()) {
             boolean propio = coincidencia.group(1).equals(usuarioId);
-            boolean soloLectura = ruta.startsWith("/api/usuarios/") ? HttpMethod.GET.equals(metodo) : true;
+            boolean soloLectura = ruta.startsWith("/api/v1/usuarios/") ? HttpMethod.GET.equals(metodo) : true;
             return propio && soloLectura;
         }
+        // Renovar el propio token: cualquier usuario con sesión
+        if (HttpMethod.POST.equals(metodo) && ruta.equals("/api/v1/usuarios/renovar")) return true;
         // Crear pedidos y pagar: cualquier usuario con sesión
-        if (HttpMethod.POST.equals(metodo) && (ruta.equals("/api/pedidos") || ruta.equals("/api/pagos"))) return true;
-        if (HttpMethod.GET.equals(metodo) && (ruta.matches("^/api/pedidos/\\d+$") || ruta.startsWith("/api/pagos/"))) return true;
+        if (HttpMethod.POST.equals(metodo) && (ruta.equals("/api/v1/pedidos") || ruta.equals("/api/v1/pagos"))) return true;
+        if (HttpMethod.GET.equals(metodo) && (ruta.matches("^/api/v1/pedidos/\\d+$") || ruta.startsWith("/api/v1/pagos/"))) return true;
         // Todo lo demás (listar usuarios y pedidos, editar catálogo e inventario, cambiar estados) es solo del administrador
         return false;
     }
 
-    /** Lo que además puede hacer el encargado: catálogo, stock, pedidos y consultar usuarios y pagos. */
-    private boolean esDeLaTienda(HttpMethod metodo, String ruta) {
-        boolean lectura = HttpMethod.GET.equals(metodo);
-        if (ruta.startsWith("/api/productos") || ruta.startsWith("/api/categorias") || ruta.startsWith("/api/inventario")) return true;
-        if (ruta.startsWith("/api/pedidos")) {
-            return lectura || (HttpMethod.PATCH.equals(metodo) && ruta.matches("^/api/pedidos/\\d+/estado$"));
-        }
-        return lectura && (ruta.startsWith("/api/usuarios") || ruta.startsWith("/api/pagos"));
+    /** El vendedor es de solo lectura: ve productos, pedidos y, para completar un pedido, el usuario y el pago. */
+    private boolean esDeVentas(HttpMethod metodo, String ruta) {
+        if (!HttpMethod.GET.equals(metodo)) return false;
+        return ruta.startsWith("/api/v1/productos") || ruta.startsWith("/api/v1/categorias") || ruta.startsWith("/api/v1/inventario")
+                || ruta.startsWith("/api/v1/pedidos") || ruta.startsWith("/api/v1/usuarios") || ruta.startsWith("/api/v1/pagos");
     }
 
     private Claims leerToken(String cabecera) {

@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, reiniciarApi } from '../../test/api'
-import { carrito, encargado, montarApp, producto } from '../../test/app'
+import { admin, carrito, montarApp, producto, vendedor } from '../../test/app'
 
 vi.mock('../../services/artcrate.service', async (original) =>
   (await import('../../test/api')).conApiFalsa(await original<typeof import('../../services/artcrate.service')>()))
@@ -34,7 +34,7 @@ describe('Formulario de producto', () => {
 
   describe('producto nuevo', () => {
     it('enviar vacío marca los errores, lleva el foco al SKU y no guarda nada', async () => {
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       await u.click(await screen.findByRole('button', { name: 'Guardar' }))
 
       expect(screen.getByText('El SKU es obligatorio')).toBeInTheDocument()
@@ -53,7 +53,7 @@ describe('Formulario de producto', () => {
       ['un stock negativo', 'Stock', '-3', 'Debe ser un número entero de 0 o más'],
       ['un stock con decimales', 'Stock', '2.5', 'Debe ser un número entero de 0 o más'],
     ])('rechaza %s', async (_caso, campo, valor, mensaje) => {
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       await screen.findByRole('button', { name: 'Guardar' })
       await u.clear(screen.getByLabelText(campo))
       await u.type(screen.getByLabelText(campo), valor)
@@ -64,7 +64,7 @@ describe('Formulario de producto', () => {
     })
 
     it('elegir una imagen la marca y muestra la vista previa', async () => {
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       expect(await screen.findByText('Sin imagen elegida')).toBeInTheDocument()
       await u.click(screen.getByRole('button', { name: IMAGEN }))
 
@@ -75,7 +75,7 @@ describe('Formulario de producto', () => {
     it('guarda el producto, fija su stock y vuelve a la lista con el aviso', async () => {
       api.catalogoApi.crear.mockResolvedValue(producto(50))
       api.inventarioApi.fijar.mockResolvedValue({ productoId: 50, cantidad: 7 })
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       await screen.findByRole('button', { name: 'Guardar' })
       await llenar(u)
       await u.click(guardar())
@@ -91,7 +91,7 @@ describe('Formulario de producto', () => {
 
     it('si el servidor rechaza el producto (SKU repetido) muestra el motivo y no toca el stock', async () => {
       api.catalogoApi.crear.mockRejectedValue(new Error('Ya existe un producto con ese SKU'))
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       await screen.findByRole('button', { name: 'Guardar' })
       await llenar(u)
       await u.click(guardar())
@@ -107,7 +107,7 @@ describe('Formulario de producto', () => {
       api.inventarioApi.fijar.mockRejectedValueOnce(new Error('Inventario no disponible')).mockResolvedValue({ productoId: 50, cantidad: 7 })
       api.catalogoApi.producto.mockResolvedValue(producto(50, { sku: 'ART-900', nombre: 'Pincel nuevo', categoriaId: 2 }))
       api.catalogoApi.actualizar.mockResolvedValue(producto(50))
-      const u = montarApp('/admin/productos/nuevo', encargado)
+      const u = montarApp('/admin/productos/nuevo', admin)
       await screen.findByRole('button', { name: 'Guardar' })
       await llenar(u)
       await u.click(guardar())
@@ -133,7 +133,7 @@ describe('Formulario de producto', () => {
     })
 
     it('carga los datos del producto y el stock que le corresponde', async () => {
-      montarApp('/admin/productos/8', encargado)
+      montarApp('/admin/productos/8', admin)
 
       expect(await screen.findByRole('heading', { name: 'Editar producto' })).toBeInTheDocument()
       expect(screen.getByLabelText('SKU')).toHaveValue('ART-8')
@@ -147,7 +147,7 @@ describe('Formulario de producto', () => {
     it('guardar actualiza ese producto (no crea uno nuevo) con los cambios', async () => {
       api.catalogoApi.actualizar.mockResolvedValue(producto(8))
       api.inventarioApi.fijar.mockResolvedValue({ productoId: 8, cantidad: 30 })
-      const u = montarApp('/admin/productos/8', encargado)
+      const u = montarApp('/admin/productos/8', admin)
       await screen.findByRole('heading', { name: 'Editar producto' })
       await u.clear(screen.getByLabelText('Stock'))
       await u.type(screen.getByLabelText('Stock'), '30')
@@ -162,9 +162,36 @@ describe('Formulario de producto', () => {
 
     it('si no se puede cargar el producto muestra el error', async () => {
       api.catalogoApi.producto.mockRejectedValue(new Error('Producto no encontrado'))
-      montarApp('/admin/productos/999', encargado)
+      montarApp('/admin/productos/999', admin)
 
       expect(await screen.findByRole('alert')).toHaveTextContent('Producto no encontrado')
+    })
+  })
+
+  describe('el vendedor (solo lectura)', () => {
+    beforeEach(() => {
+      api.catalogoApi.producto.mockResolvedValue(producto(8, { sku: 'ART-8', nombre: 'Acuarela 12', precio: 15990, categoriaId: 1 }))
+      api.inventarioApi.todos.mockResolvedValue([{ productoId: 8, cantidad: 14 }])
+    })
+
+    it('ve el detalle del producto con todos los campos bloqueados y sin botón Guardar', async () => {
+      montarApp('/admin/productos/8', vendedor)
+
+      expect(await screen.findByRole('heading', { name: 'Detalle del producto' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Nombre')).toHaveValue('Acuarela 12')
+      for (const campo of ['SKU', 'Nombre', 'Precio (CLP)', 'Stock', 'Categoría']) {
+        expect(screen.getByLabelText(campo)).toBeDisabled()
+      }
+      expect(screen.queryByRole('button', { name: 'Guardar' })).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Volver a la lista' })).toHaveAttribute('href', '/admin/productos')
+    })
+
+    it('no puede crear productos: /admin/productos/nuevo lo devuelve a la lista', async () => {
+      montarApp('/admin/productos/nuevo', vendedor)
+
+      expect(screen.getByTestId('ruta')).toHaveTextContent(/^\/admin\/productos$/)
+      expect(api.catalogoApi.crear).not.toHaveBeenCalled()
+      await screen.findByRole('heading', { name: 'Productos' })
     })
   })
 })

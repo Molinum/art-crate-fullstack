@@ -62,6 +62,37 @@ class UsuarioServiceTest {
         return u;
     }
 
+    // ----- renovar el token -----
+
+    @Test
+    @DisplayName("renovar entrega un token nuevo con el rol ACTUAL de la base de datos")
+    void renovarUsaElRolActual() {
+        Usuario u = guardado("ana@correo.cl", "Clave1234", true, Rol.VENDEDOR);
+        when(repository.findById(5L)).thenReturn(Optional.of(u));
+
+        LoginResponse r = service.renovar(5L);
+
+        String payload = new String(java.util.Base64.getUrlDecoder().decode(r.token().split("\\.")[1]));
+        assertTrue(payload.contains("\"rol\":\"VENDEDOR\""), payload);
+        assertEquals("ana@correo.cl", r.usuario().correo());
+    }
+
+    @Test
+    @DisplayName("renovar no entrega token a un usuario desactivado")
+    void renovarUsuarioDesactivado() {
+        when(repository.findById(5L)).thenReturn(Optional.of(guardado("ana@correo.cl", "Clave1234", false, Rol.CLIENTE)));
+
+        assertThrows(CredencialesInvalidasException.class, () -> service.renovar(5L));
+    }
+
+    @Test
+    @DisplayName("renovar no entrega token si el usuario ya no existe")
+    void renovarUsuarioInexistente() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(CredencialesInvalidasException.class, () -> service.renovar(99L));
+    }
+
     // ----- registro -----
 
     @Test
@@ -207,7 +238,7 @@ class UsuarioServiceTest {
     @Test
     @DisplayName("quien ya no es administrador no puede cambiar roles, aunque conserve un token antiguo")
     void sinRolEnLaBaseNoCambiaRoles() {
-        Usuario exAdmin = guardado("ex@correo.cl", "Clave1234", true, Rol.ENCARGADO);
+        Usuario exAdmin = guardado("ex@correo.cl", "Clave1234", true, Rol.VENDEDOR);
         exAdmin.setId(7L);
         when(repository.findById(5L)).thenReturn(Optional.of(guardado("ana@correo.cl", "Clave1234", true, Rol.CLIENTE)));
         when(repository.findById(7L)).thenReturn(Optional.of(exAdmin));

@@ -1,6 +1,6 @@
 $kind: http-request
 description: Si falta stock de cualquier producto responde 409 y no descuenta ninguno.
-url: "{{url}}/api/inventario/descontar"
+url: "{{url}}/api/v1/inventario/descontar"
 method: POST
 headers:
   Content-Type: application/json
