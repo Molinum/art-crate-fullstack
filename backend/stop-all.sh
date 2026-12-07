@@ -11,7 +11,7 @@ ESPERA_CIERRE=${ESPERA_CIERRE:-15}   # segundos que se espera a que un servicio 
 
 # nombre:puerto, en el orden en que se DETIENEN
 SERVICIOS=(
-  "gateway-service:9080"
+  "gateway-service:${GATEWAY_PORT:-9080}"
   "pagos-service:8086"
   "pedidos-service:8085"
   "carrito-service:8084"

@@ -35,7 +35,8 @@ SERVICIOS=(
   "pedidos-service:8085"
   "pagos-service:8086"
 )
-GATEWAY="gateway-service:9080"
+export GATEWAY_PORT=${GATEWAY_PORT:-9080}   # puerto del gateway (cambiarlo si está ocupado)
+GATEWAY="gateway-service:$GATEWAY_PORT"
 
 mkdir -p logs .pids
 
@@ -181,7 +182,7 @@ if [ "$fallos" -gt 0 ]; then
 else
   echo "ArtCrate está lista."
 fi
-echo "  - API (front y Postman):  http://localhost:9080"
+echo "  - API (front y Postman):  http://localhost:$GATEWAY_PORT"
 echo "  - Panel de Eureka:        http://localhost:8761"
 echo "  - Swagger de cada servicio: http://localhost:PUERTO/swagger-ui.html  (8081 a 8086)"
 echo "  - Ver los logs:           tail -f logs/<servicio>.log"

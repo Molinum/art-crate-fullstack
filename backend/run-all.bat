@@ -6,6 +6,7 @@ rem  Requisitos: Java 21 y Maven instalados (comandos "java" y "mvn").
 rem  Para detener un servicio: cierra su ventana o presiona Ctrl+C.
 rem ==========================================================
 cd /d "%~dp0"
+if not defined GATEWAY_PORT set GATEWAY_PORT=9080
 
 echo Iniciando ArtCrate...
 echo (la primera vez Maven descarga dependencias y puede demorar unos minutos)
@@ -30,13 +31,13 @@ start "pedidos-service (8085)"    cmd /k "cd pedidos-service    && mvn spring-bo
 call :esperar 2
 start "pagos-service (8086)"      cmd /k "cd pagos-service      && mvn spring-boot:run"
 
-echo [3/3] API Gateway en el puerto 9080...
+echo [3/3] API Gateway en el puerto %GATEWAY_PORT%...
 call :esperar 2
-start "gateway-service (9080)"    cmd /k "cd gateway-service    && mvn spring-boot:run"
+start "gateway-service (%GATEWAY_PORT%)"    cmd /k "cd gateway-service    && mvn spring-boot:run"
 
 echo.
 echo Listo: se abrieron 8 ventanas. Cuando todas digan "Started ...Application", ArtCrate esta lista.
-echo   - API (usar desde el front y Postman):  http://localhost:9080
+echo   - API (usar desde el front y Postman):  http://localhost:%GATEWAY_PORT%
 echo   - Panel de Eureka (servicios):          http://localhost:8761
 echo   - Swagger de cada servicio:             http://localhost:PUERTO/swagger-ui.html  (8081 a 8086)
 echo.
