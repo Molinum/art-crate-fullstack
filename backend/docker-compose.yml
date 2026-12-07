@@ -1,5 +1,5 @@
 # Base de datos de ArtCrate: un solo MySQL con una base por servicio.
-#   Levantar:  docker compose up -d
+#   Levantar:  docker compose up -d     (MySQL se publica en el 3307 para no chocar con un MySQL local; cambiar con MYSQL_PORT y DB_PORT)
 #   Apagar:    docker compose down          (los datos se conservan en el volumen)
 #   Empezar de cero: docker compose down -v (borra el volumen y se recrean las bases)
 services:
@@ -8,7 +8,7 @@ services:
     container_name: artcrate-mysql
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT:-3307}:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_USER: artcrate
@@ -31,7 +31,7 @@ services:
     container_name: artcrate-phpmyadmin
     restart: unless-stopped
     ports:
-      - "8090:80"
+      - "${PMA_PORT:-8090}:80"
     environment:
       PMA_HOST: mysql
       PMA_USER: root

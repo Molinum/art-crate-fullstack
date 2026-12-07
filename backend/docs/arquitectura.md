@@ -14,7 +14,7 @@ ArtCrate es una tienda online de insumos de arte. El backend está hecho con mic
 | carrito-service | 8084 | Carrito de compras | carrito_db |
 | pedidos-service | 8085 | Pedidos y sus estados | pedidos_db |
 | pagos-service | 8086 | Pago simulado de pedidos | pagos_db |
-| MySQL (Docker) | 3306 | Base de datos de los 6 servicios | |
+| MySQL (Docker) | 3307 | Base de datos de los 6 servicios | |
 
 ## Diagrama
 
@@ -34,7 +34,7 @@ usuarios catalogo   inventario  carrito  pedidos    pagos
   v        v            v         v         v         v
 usuarios catalogo   inventario  carrito  pedidos    pagos
   _db      _db          _db       _db       _db       _db
-  \________________________  MySQL :3306  ______________/
+  \________________________  MySQL :3307  ______________/
 ```
 
 ## Comunicación
@@ -84,7 +84,7 @@ Hay una sola instancia de MySQL 8.4 en un contenedor Docker (`docker-compose.yml
 - Las bases se crean con `docker/mysql-init/01-crear-bases.sql` la primera vez que se levanta el contenedor.
 - Las tablas las crea Hibernate al arrancar cada servicio (`spring.jpa.hibernate.ddl-auto=update`) y se cargan datos de ejemplo si están vacías.
 - Entre servicios no hay llaves foráneas: se referencian solo por id (`usuarioId`, `productoId`, `pedidoId`), y la validez se revisa llamando al otro servicio.
-- La conexión se configura con las variables `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD`. Por defecto: `localhost`, `3306`, `artcrate`, `artcrate`.
+- La conexión se configura con las variables `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD`. Por defecto: `localhost`, `3307`, `artcrate`, `artcrate`.
 - Los datos se guardan en un volumen de Docker. `docker compose down -v` los borra.
 
 ## Flujo de una compra

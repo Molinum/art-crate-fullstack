@@ -45,7 +45,7 @@ docker compose up -d
 docker compose ps        # esperar a que aparezca "healthy"
 ```
 
-Esto levanta MySQL en el puerto 3306 y crea las bases `usuarios_db`, `catalogo_db`, `inventario_db`, `carrito_db`, `pedidos_db` y `pagos_db`. Las tablas las crea cada servicio al arrancar.
+Esto levanta MySQL en el puerto 3307 (el 3306 queda libre por si ya tienes un MySQL local) y crea las bases `usuarios_db`, `catalogo_db`, `inventario_db`, `carrito_db`, `pedidos_db` y `pagos_db`. Las tablas las crea cada servicio al arrancar.
 
 El usuario de la base es `artcrate` con clave `artcrate` (solo para desarrollo). Se puede cambiar con las variables de entorno `DB_HOST`, `DB_PORT`, `DB_USER` y `DB_PASSWORD`.
 
