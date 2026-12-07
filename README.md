@@ -44,6 +44,15 @@ El backend los crea la primera vez que arranca:
 - Cliente: `cliente@artcrate.cl` / `Cliente123`
 - Vendedor (solo lectura de productos y pedidos): `vendedor@artcrate.cl` / `Vendedor123`
 
+## Reportes de pruebas
+
+Reportes HTML generados con las pruebas del proyecto. Para verlos hay que clonar el repositorio (o descargarlo) y abrir el archivo en el navegador; en GitHub solo se muestra el código.
+
+- Frontend, cobertura (Vitest): [`reportes/frontend-cobertura/index.html`](reportes/frontend-cobertura/index.html)
+- Backend, resultados por servicio (Surefire): [usuarios](reportes/backend/usuarios.html), [catálogo](reportes/backend/catalogo.html), [inventario](reportes/backend/inventario.html), [carrito](reportes/backend/carrito.html), [pedidos](reportes/backend/pedidos.html), [pagos](reportes/backend/pagos.html), [gateway](reportes/backend/gateway.html)
+
+Para regenerarlos: `npm run test:html` en `frontend/` (el reporte queda en `coverage/`) y `mvn test org.apache.maven.plugins:maven-surefire-report-plugin:3.5.2:report` en `backend/` (uno por servicio, en `target/reports/`).
+
 ## Más información
 
 - [`backend/README.md`](backend/README.md): servicios, puertos, endpoints y datos de ejemplo.
