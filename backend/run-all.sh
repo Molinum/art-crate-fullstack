@@ -35,7 +35,7 @@ SERVICIOS=(
   "pedidos-service:8085"
   "pagos-service:8086"
 )
-GATEWAY="gateway-service:8080"
+GATEWAY="gateway-service:9080"
 
 mkdir -p logs .pids
 
@@ -181,7 +181,7 @@ if [ "$fallos" -gt 0 ]; then
 else
   echo "ArtCrate está lista."
 fi
-echo "  - API (front y Postman):  http://localhost:8080"
+echo "  - API (front y Postman):  http://localhost:9080"
 echo "  - Panel de Eureka:        http://localhost:8761"
 echo "  - Swagger de cada servicio: http://localhost:PUERTO/swagger-ui.html  (8081 a 8086)"
 echo "  - Ver los logs:           tail -f logs/<servicio>.log"

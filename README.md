@@ -9,7 +9,7 @@ Este repositorio junta las dos partes del proyecto:
 | [`frontend/`](frontend/README.md) | Sitio web de la tienda y panel de administración | React, TypeScript, Vite, Bootstrap |
 | [`backend/`](backend/README.md) | API con 6 microservicios, Eureka y un API Gateway | Java 21, Spring Boot, Spring Cloud, MySQL |
 
-El frontend solo habla con el gateway del backend (`http://localhost:8080`).
+El frontend solo habla con el gateway del backend (`http://localhost:9080`).
 
 ## Cómo ejecutarlo
 

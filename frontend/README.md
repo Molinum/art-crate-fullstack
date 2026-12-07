@@ -15,7 +15,7 @@ Es la versión en React + TypeScript del sitio estático original ([ArtCrate](ht
 ## Requisitos
 
 - Node.js 20.19 o superior (o 22.12+)
-- El backend corriendo en `http://localhost:8080` (ver [`../backend`](../backend/README.md): MySQL con Docker, Eureka, los microservicios y el gateway)
+- El backend corriendo en `http://localhost:9080` (ver [`../backend`](../backend/README.md): MySQL con Docker, Eureka, los microservicios y el gateway)
 
 ## Cómo ejecutarlo
 
@@ -33,7 +33,7 @@ npm run build     # compila para producción (carpeta dist)
 npm run preview   # sirve la versión compilada
 npm run lint
 ```
-
+La dirección del gateway está en `src/services/api.service.ts` (`API_URL`, por defecto `http://localhost:9080`). Se puede cambiar sin tocar el código con la variable `VITE_API_URL` (por ejemplo `VITE_API_URL=http://localhost:9500 npm run dev`); en el backend, el puerto del gateway se cambia con la variable de entorno `GATEWAY_PORT`.
 La dirección del gateway está en `src/services/api.service.ts` (`API_URL`).
 
 Es una SPA: si se publica el resultado de `npm run build`, el servidor tiene que devolver `index.html` para cualquier ruta.

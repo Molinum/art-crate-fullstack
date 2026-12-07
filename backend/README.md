@@ -19,7 +19,7 @@ Más detalle del diseño en [docs/arquitectura.md](docs/arquitectura.md).
 
 | Servicio | Puerto | Descripción | Base de datos |
 |---|---|---|---|
-| gateway-service | 8080 | API Gateway, punto de entrada del front | - |
+| gateway-service | 9080 | API Gateway, punto de entrada del front | - |
 | eureka-server | 8761 | Registro de servicios | - |
 | usuarios-service | 8081 | Registro, login y CRUD de usuarios | usuarios_db |
 | catalogo-service | 8082 | Categorías y productos | catalogo_db |
@@ -28,7 +28,7 @@ Más detalle del diseño en [docs/arquitectura.md](docs/arquitectura.md).
 | pedidos-service | 8085 | Pedidos y sus estados | pedidos_db |
 | pagos-service | 8086 | Pago simulado de pedidos | pagos_db |
 
-El front debe llamar solo al gateway (`http://localhost:8080`), que es el único con CORS configurado. Cada servicio también tiene Swagger en `http://localhost:<puerto>/swagger-ui.html`. Además, el gateway junta los 6 en una sola pantalla: `http://localhost:8080/swagger-ui.html`, con un selector arriba a la derecha para elegir el servicio. Desde ahí, "Try it out" llama por el gateway (cada servicio lo declara en su `config/OpenApiConfig.java`), porque es el único con CORS habilitado.
+El front debe llamar solo al gateway (`http://localhost:9080`), que es el único con CORS configurado. Cada servicio también tiene Swagger en `http://localhost:<puerto>/swagger-ui.html`. Además, el gateway junta los 6 en una sola pantalla: `http://localhost:9080/swagger-ui.html`, con un selector arriba a la derecha para elegir el servicio. Desde ahí, "Try it out" llama por el gateway (cada servicio lo declara en su `config/OpenApiConfig.java`), porque es el único con CORS habilitado.
 
 ## Requisitos
 
@@ -102,7 +102,7 @@ Se cargan la primera vez que arranca cada servicio, si las tablas están vacías
 
 ## Endpoints
 
-Todas las rutas llevan la versión de la API (`/api/v1/...`) y se llaman a través del gateway (`http://localhost:8080`). Salvo las públicas, exigen `Authorization: Bearer <token>`.
+Todas las rutas llevan la versión de la API (`/api/v1/...`) y se llaman a través del gateway (`http://localhost:9080`). Salvo las públicas, exigen `Authorization: Bearer <token>`.
 
 ### Usuarios
 

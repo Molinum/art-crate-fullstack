@@ -6,7 +6,7 @@ ArtCrate es una tienda online de insumos de arte. El backend está hecho con mic
 
 | Componente | Puerto | Responsabilidad | Base de datos |
 |---|---|---|---|
-| gateway-service | 8080 | Punto de entrada único, enruta y aplica CORS | no usa |
+| gateway-service | 9080 | Punto de entrada único, enruta y aplica CORS | no usa |
 | eureka-server | 8761 | Registro de servicios | no usa |
 | usuarios-service | 8081 | Registro, login y CRUD de usuarios | usuarios_db |
 | catalogo-service | 8082 | Categorías y productos | catalogo_db |
@@ -23,7 +23,7 @@ ArtCrate es una tienda online de insumos de arte. El backend está hecho con mic
                  |
                  v
         +------------------+        +----------------+
-        |  gateway  :8080  |<------>| Eureka  :8761  |
+        |  gateway  :9080  |<------>| Eureka  :8761  |
         +--------+---------+        +-------^--------+
                  |                          | (todos se registran)
   +--------+-----+------+---------+---------+---------+
@@ -39,7 +39,7 @@ usuarios catalogo   inventario  carrito  pedidos    pagos
 
 ## Comunicación
 
-**Front a backend.** El front solo llama al gateway (`http://localhost:8080`). El gateway mira el inicio de la ruta y la manda al servicio que corresponde:
+**Front a backend.** El front solo llama al gateway (`http://localhost:9080`). El gateway mira el inicio de la ruta y la manda al servicio que corresponde:
 
 | Ruta | Servicio |
 |---|---|
@@ -52,7 +52,7 @@ usuarios catalogo   inventario  carrito  pedidos    pagos
 
 CORS se configura solo en el gateway (`http://localhost:*`).
 
-**Swagger.** Cada servicio expone su documentación OpenAPI. El gateway lee el JSON de los 6 (rutas `/docs/<servicio>/v3/api-docs`) y los muestra en una sola pantalla en `http://localhost:8080/swagger-ui.html`. Las rutas están en `gateway-service/src/main/resources/application.yml`.
+**Swagger.** Cada servicio expone su documentación OpenAPI. El gateway lee el JSON de los 6 (rutas `/docs/<servicio>/v3/api-docs`) y los muestra en una sola pantalla en `http://localhost:9080/swagger-ui.html`. Las rutas están en `gateway-service/src/main/resources/application.yml`.
 
 **Descubrimiento de servicios.** Cada servicio se registra en Eureka con su `spring.application.name`. El gateway y los clientes Feign usan ese nombre en vez de una URL fija (`lb://usuarios-service`, `@FeignClient(name = "inventario-service")`).
 

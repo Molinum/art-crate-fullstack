@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
  * el front y Postman) y el puerto propio como alternativa para probar este servicio aislado.
  * Sin este bean, springdoc adivina un solo servidor a partir de la petición que llega (el puerto
  * propio si se entra directo, o el del gateway si se entra a través de él), así que "Probar"
- * (Try it out) desde la pantalla agregada del gateway (http://localhost:8080/swagger-ui.html)
+ * (Try it out) desde la pantalla agregada del gateway (http://localhost:9080/swagger-ui.html)
  * fallaría por CORS: ese puerto es el único que lo tiene habilitado.
  */
 @Configuration
@@ -28,7 +28,7 @@ public class OpenApiConfig {
                 .components(new Components().addSecuritySchemes("jwt", jwt))
                 .addSecurityItem(new SecurityRequirement().addList("jwt"))
                 .servers(List.of(
-                new Server().url("http://localhost:8080").description("A través del gateway (recomendado)"),
+                new Server().url("http://localhost:9080").description("A través del gateway (recomendado)"),
                 new Server().url("http://localhost:8084").description("Directo a este servicio")
         ));
     }

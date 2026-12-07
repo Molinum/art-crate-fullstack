@@ -37,7 +37,7 @@
     </dependency>
     <!-- Swagger UI agregado: el gateway es reactivo (Netty), por eso usa la variante "webflux"
          (los 6 servicios usan "webmvc" porque son Servlet). Junta los 6 swagger de los servicios
-         en una sola pantalla: http://localhost:8080/swagger-ui.html -->
+         en una sola pantalla: http://localhost:9080/swagger-ui.html -->
     <dependency>
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>

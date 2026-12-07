@@ -1,8 +1,8 @@
 # ===== gateway-service =====
-# El front llama SOLO a http://localhost:8080. El gateway mira la ruta y reenvía la petición
+# El front llama SOLO a http://localhost:9080. El gateway mira la ruta y reenvía la petición
 # al servicio que corresponde, buscándolo por su nombre en Eureka (lb:// = "load balanced").
 server:
-  port: 8080
+  port: ${GATEWAY_PORT:9080}
 
 spring:
   application:
@@ -93,10 +93,10 @@ spring:
               filters:
                 - RewritePath=/docs/pagos/v3/api-docs, /v3/api-docs
 
-# ----- Swagger agregado: una sola pantalla (http://localhost:8080/swagger-ui.html) con un
+# ----- Swagger agregado: una sola pantalla (http://localhost:9080/swagger-ui.html) con un
 # selector para las 6 specs, cada una leída a través de las rutas /docs/<servicio>/v3/api-docs
 # de arriba. "Probar" (Try it out) funciona porque cada servicio reporta su URL pública como
-# http://localhost:8080 (ver server.forward-headers-strategy en cada application.properties),
+# http://localhost:9080 (ver server.forward-headers-strategy en cada application.properties),
 # así que las peticiones de prueba van por las rutas /api/v1/** normales, no directo al servicio. -----
 springdoc:
   swagger-ui:
