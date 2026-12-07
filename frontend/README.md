@@ -33,7 +33,7 @@ npm run build     # compila para producción (carpeta dist)
 npm run preview   # sirve la versión compilada
 npm run lint
 ```
-La dirección del gateway está en `frontend/.env` (`VITE_API_URL`, por defecto `http://localhost:9080`); si no existe, `src/services/api.service.ts` usa ese mismo valor. Para otro puerto edita ese archivo y reinicia `npm run dev`. En el backend, el puerto se cambia con la variable `GATEWAY_PORT` antes de ejecutar `run-all` (Linux/Mac: `GATEWAY_PORT=9500 ./run-all.sh`; Windows cmd: `set GATEWAY_PORT=9500` y luego `run-all.bat`).
+La dirección del gateway está en `frontend/.env` (`VITE_API_URL`, por defecto `http://localhost:9080`); si no existe, `src/services/api.service.ts` usa ese mismo valor. Para otro puerto edita ese archivo y reinicia `npm run dev`. En el backend, el puerto se cambia con la variable `GATEWAY_PORT` antes de ejecutar `run-all` (Linux/Mac: `GATEWAY_PORT=9500 ./run-all.sh`).
 La dirección del gateway está en `src/services/api.service.ts` (`API_URL`).
 
 Es una SPA: si se publica el resultado de `npm run build`, el servidor tiene que devolver `index.html` para cualquier ruta.
